@@ -206,11 +206,11 @@
         <tbody>
           <tr><td><b>React 16 → 18</b> <span class="mono">#3275/#11152</span></td><td class="mono">2023-01</td><td class="mono">3.x line '26</td><td class="mono em">~3 yrs</td><td>Breaking UI runtime; only crosses a major boundary</td></tr>
           <tr><td><b>Node 14 → 18</b> <span class="mono">#2929/#8463</span></td><td class="mono">2022-11</td><td class="mono">2025-02</td><td class="mono em">2+ yrs</td><td>Breaking runtime; EOL raised while still shipping</td></tr>
-          <tr><td><b>Webpack 4 → 5</b> <span class="mono">#11080</span></td><td class="mono">—</td><td class="mono">3.x line</td><td class="mono">5 yr stale</td><td>Insecure md4; only in the modernization push</td></tr>
+          <tr><td><b>Webpack 4 → Rspack</b> <span class="mono">#11080</span></td><td class="mono">—</td><td class="mono">3.x line</td><td class="mono">5 yr stale</td><td>Insecure md4; only in the modernization push</td></tr>
           <tr><td><b>AngularJS removal</b> <span class="mono">#4993</span></td><td class="mono">2022</td><td class="mono">2.11 (minor)</td><td class="mono em">double-bind</td><td>CVE forced a breaking change into a <b>minor</b></td></tr>
         </tbody>
       </table>
-      <p class="tl-note" style="margin-top:1.4em">Pattern: OSD's reasons to bump (Node, React, OUI, Webpack, plugin API) are unrelated to the engine's (Lucene, JDK), yet share one version number.</p>
+      <p class="tl-note" style="margin-top:1.4em">Pattern: OSD's reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK), yet share one version number.</p>
     </div>
   </section>
 
@@ -220,13 +220,13 @@
     <p class="sub">The same coupling that blocks patches also gates capability.</p>
     <div class="body cols">
       <div class="panel"><h3>Gated today</h3><ul>
-        <li><b>Webpack 5</b> → module federation</li>
+        <li><b>Rspack</b> → rust-based bundler (replaced 5-yr-stale Webpack v4)</li>
         <li><b>React 18</b> → concurrent rendering, modern plugin ecosystem</li>
         <li><b>OUI 2.0</b> → the next user-facing UI step</li>
       </ul></div>
       <div class="panel"><h3>After decoupling</h3><ul>
         <li>Patch faster <b>and</b> modernize on OSD's own schedule</li>
-        <li>Breaking dev-stack bumps are planned, announced, and shipped when ready</li>
+        <li>Breaking runtime &amp; build-tooling bumps (Node, React, the bundler) planned &amp; announced</li>
         <li>No more waiting for a Lucene-driven boundary to retire an EOL runtime</li>
       </ul></div>
     </div>
@@ -238,7 +238,7 @@
     <div class="body">
       <ul>
         <li><b>Independent versioning.</b> OSD versions on its own cadence and <b>declares</b> which engine versions each release supports (manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, <span class="tag">#13225</span>).</li>
-        <li><b>Dependency inversion.</b> A dependency never blocks what depends on it. Plugins never block OSD; OSD never blocks the engine.</li>
+        <li><b>Dependency inversion.</b> A dependency never blocks what depends on it. Plugins never block OSD; OSD continues not to block the engine (already true today, preserved).</li>
         <li><b>Major = need + readiness, not a date.</b> Reserved for breaking changes OSD owns: plugin-API break, user-facing break (OUI 2.0), or a forced runtime/build-stack break.</li>
         <li><b>Compatibility is test-driven.</b> A compatibility test across supported engine versions; the published matrix is generated from results, not hand-maintained <span class="tag">#723 §7/§4</span>.</li>
         <li><b class="em">This is not a fork.</b> Same project, governance, and docs site. Only the shared version number goes away.</li>
@@ -254,7 +254,7 @@
       <table>
         <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
         <tbody>
-          <tr><td>Drifts into a separate project</td><td>Shared governance, docs site, community meeting. The compatibility matrix keeps the engine relationship explicit.</td></tr>
+          <tr><td>Seen as drifting into a separate project</td><td>Less a risk than a product direction: OSD is already becoming a general analytics UI across many data sources (OpenSearch is one). Decoupling supports that. Shared governance, docs site, community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.</td></tr>
           <tr><td>"Separate cycle → goes dark / uncelebrated" (the MA &amp; clients fear)</td><td>Named release owner + automated cadence + release tenets, committed up front — cadence does not depend on heroics.</td></tr>
           <tr><td>Release-process churn</td><td>Automated patch cadence with gates; routine fixes leave the heavy major process.</td></tr>
           <tr><td>Docs: one <span class="mono">latest</span> no longer spans both</td><td>Docs already in a separate <span class="mono">_dashboards</span> collection; distinct <span class="mono">opensearch_dashboards_version</span> already exists. Latest-OSD docs + "introduced in" labels; track under a meta task.</td></tr>
@@ -270,7 +270,7 @@
     <div class="body cols">
       <div class="panel"><h3>Easier</h3><ul>
         <li><b>Users</b> read supported engine versions off the matrix instead of inferring from a shared number</li>
-        <li><b>Plugin authors</b> target a declared OSD range; breaking dev-stack bumps flagged in notes</li>
+        <li><b>Plugin authors</b> target a declared OSD range; breaking runtime/build-tooling bumps flagged in notes</li>
         <li><b>Distributions</b> assemble against the matrix: lean download + community bundles</li>
         <li><b>Roadmap</b>: retire EOL runtimes, OUI 2.0, weekly security patches — on OSD's schedule</li>
       </ul></div>

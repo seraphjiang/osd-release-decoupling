@@ -27,17 +27,17 @@ Every OSD major to date was triggered by an **engine** reason (Lucene, JDK). Non
 - **The semver double-bind** (#4993): AngularJS 1.x was EOL with live CVEs and no fix except removal, and the removal breaks some internal APIs. The next major (3.0) was ~18 months out, so OSD could not wait and shipped the breaking removal inside a **minor** (2.11) to get the CVE fix out by end of 2023. Coupling forces a choice between holding a security fix and breaking semver.
 - **Routine CVE hygiene is expensive** (#3008): fixes done as "haphazard manual resolutions" because the heavier engine-coupled process makes routine patching costly.
 
-**Innovation (second):** the same coupling that blocks patches also gates capability. Webpack 5 (module federation), React 18 (concurrent rendering, modern plugin ecosystem), and OUI 2.0 (the next user-facing UI step) are all modernization OSD wants to drive, but each is a breaking change pinned to the engine's Lucene-driven major boundary. Decoupling lets OSD both patch faster and modernize on its own schedule.
+**Innovation (second):** the same coupling that blocks patches also gates capability. Rspack (the rust-based bundler OSD moved to, replacing the 5-year-stale Webpack v4), React 18 (concurrent rendering, modern plugin ecosystem), and OUI 2.0 (the next user-facing UI step) are all modernization OSD wants to drive, but each is a breaking change pinned to the engine's Lucene-driven major boundary. Decoupling lets OSD both patch faster and modernize on its own schedule.
 
-**The one-line why:** security first. OSD cannot ship a security fix or retire an EOL runtime on its own timeline, because its reasons to bump (Node, React, OUI, Webpack, plugin API) are unrelated to the engine's (Lucene, JDK) yet share one version number. Decoupling fixes the security cadence first, and unlocks modernization second.
+**The one-line why:** security first. OSD cannot ship a security fix or retire an EOL runtime on its own timeline, because its reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK) yet share one version number. Decoupling fixes the security cadence first, and unlocks modernization second.
 
 ---
 
 ## 2. What changes ~3 min (one slide)
 
 - OSD versions independently, on its own cadence, and **declares** which engine versions each release supports (manifest `opensearchDashboardsVersion` as a real semver range, #13225).
-- **Dependency inversion as the rule:** a dependency never blocks the thing that depends on it. Plugins never block OSD; OSD never blocks the engine.
-- An OSD **major** is reserved for breaking changes OSD owns (plugin-API break, user-facing break like OUI 2.0, or a forced runtime/build-stack break: Node, React, Webpack). Driven by need and readiness, **not a fixed date**.
+- **Dependency inversion as the rule:** a dependency never blocks the thing that depends on it. Plugins never block OSD, and OSD continues not to block the engine (already true today, preserved here).
+- An OSD **major** is reserved for breaking changes OSD owns (plugin-API break, user-facing break like OUI 2.0, or a forced runtime/build-tooling break: Node, React, the bundler). Driven by need and readiness, **not a fixed date**.
 - Compatibility is **test-driven**: a compatibility test across supported engine versions, and the published matrix is generated from those results (RFC #723 §7, §4). It is not hand-maintained.
 - **This is not a fork.** Same project, same governance, same docs site. Only the version number stops being shared.
 
@@ -47,7 +47,7 @@ Every OSD major to date was triggered by an **engine** reason (Lucene, JDK). Non
 
 | Risk | Mitigation |
 |---|---|
-| OSD drifts into a separate project | Keep shared governance, shared docs site, shared community meeting. Decoupling is the version number only. The compatibility matrix keeps the engine relationship explicit and visible. |
+| OSD is seen as drifting into a separate project | Reframe: this is less a risk than a product direction. OSD is already becoming a general analytics UI across many data sources, with OpenSearch one of them; decoupling supports that direction. Shared governance, docs site, and community meeting remain, and the compatibility matrix keeps the engine relationship explicit. A future rebrand is an open question to raise, not a loss to avoid. |
 | "Separate cycle = goes dark / uncelebrated" (the MA / clients fear) | Commit a named release owner + automated cadence + release tenets up front, so cadence does not depend on heroics. |
 | Release process churn | Automated patch cadence with gates; routine fixes stop inheriting the engine's heavy major process. |
 | Docs: one `latest` no longer spans both | Docs already live in a separate `_dashboards` collection and `_config.yml` already carries a distinct `opensearch_dashboards_version`. Start with latest-OSD docs + "introduced in" labels; track the fuller workstream under a meta task; don't block the RFC. |
@@ -114,7 +114,7 @@ No mandate. This is a per-component decision; OSD is the clearest case because i
 Clearer, not murkier. Users read supported engine versions off the published matrix instead of inferring from a shared number. Defaults and upgrade paths are unchanged except that OSD can also ship patches between engine releases.
 
 **Q: Plugin authors, client/SDK consumers, distributions?**
-Plugin authors target a declared OSD version range (#13225) and get breaking dev-stack bumps flagged in release notes. Distributions assemble against the matrix: lean standard download plus community-owned bundles.
+Plugin authors target a declared OSD version range (#13225) and get breaking runtime and build-tooling bumps (Node, React, the bundler) flagged in release notes. Distributions assemble against the matrix: lean standard download plus community-owned bundles.
 
 **Q: What gets easier or harder on the roadmap?**
 Easier: retiring EOL runtimes, UI modernization (OUI 2.0), and weekly security patches, all on OSD's own schedule. Harder: OSD now owns a compatibility test and matrix it did not maintain before, which is the deliberate cost of the flexibility.
