@@ -216,27 +216,9 @@
     </div>
   </section>
 
-  <!-- 6 INNOVATION SECOND -->
+  <!-- 6 WHAT DOES NOT CHANGE -->
   <section class="slide">
-    <h2><span class="n">05</span>Innovation, second</h2>
-    <p class="sub">The same coupling that blocks patches also gates capability.</p>
-    <div class="body cols">
-      <div class="panel"><h3>Gated today</h3><ul>
-        <li><b>Rspack</b> → rust-based bundler (replaced 5-yr-stale Webpack v4)</li>
-        <li><b>React 18</b> → concurrent rendering, modern plugin ecosystem</li>
-        <li><b>OUI 2.0</b> → the next user-facing UI step</li>
-      </ul></div>
-      <div class="panel"><h3>After decoupling</h3><ul>
-        <li>Patch faster <b>and</b> modernize on OSD's own schedule</li>
-        <li>Breaking runtime &amp; build-tooling bumps (Node, React, the bundler) planned &amp; announced</li>
-        <li>No more waiting for a Lucene-driven boundary to retire an EOL runtime</li>
-      </ul></div>
-    </div>
-  </section>
-
-  <!-- 7 WHAT DOES NOT CHANGE -->
-  <section class="slide">
-    <h2><span class="n">06</span>What does not change</h2>
+    <h2><span class="n">05</span>What does not change</h2>
     <p class="sub">First, what stays exactly as it is — because most concerns about this proposal are concerns about things it does not touch.</p>
     <div class="body">
       <ul>
@@ -248,9 +230,9 @@
     </div>
   </section>
 
-  <!-- 8 WHAT CHANGES -->
+  <!-- 7 WHAT CHANGES -->
   <section class="slide">
-    <h2><span class="n">07</span>What changes</h2>
+    <h2><span class="n">06</span>What changes</h2>
     <div class="body">
       <ul>
         <li><b>Independent versioning.</b> OSD versions on its own cadence and <b>declares</b> which engine versions each release supports (manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, <span class="tag">#13225</span>).</li>
@@ -262,9 +244,9 @@
     </div>
   </section>
 
-  <!-- 9 HOW, IN BRIEF -->
+  <!-- 8 HOW, IN BRIEF -->
   <section class="slide">
-    <h2><span class="n">08</span>How, in brief</h2>
+    <h2><span class="n">07</span>How, in brief</h2>
     <p class="sub">The mechanics in one page. The full design — alternatives, edge cases, open questions — is RFC&nbsp;#723; this is the map, not the territory.</p>
     <div class="body">
       <ul>
@@ -277,9 +259,9 @@
     </div>
   </section>
 
-  <!-- 10 RISKS -->
+  <!-- 9 RISKS -->
   <section class="slide">
-    <h2><span class="n">09</span>Risks &amp; mitigations</h2>
+    <h2><span class="n">08</span>Risks &amp; mitigations</h2>
     <p class="sub">The part the TSC should weigh. Blast radius first.</p>
     <div class="body">
       <table>
@@ -295,9 +277,9 @@
     </div>
   </section>
 
-  <!-- 11 ECOSYSTEM -->
+  <!-- 10 ECOSYSTEM -->
   <section class="slide">
-    <h2><span class="n">10</span>Product &amp; ecosystem</h2>
+    <h2><span class="n">09</span>Product &amp; ecosystem</h2>
     <div class="body cols">
       <div class="panel"><h3>Easier</h3><ul>
         <li><b>Users</b> read supported engine versions off the matrix instead of inferring from a shared number</li>
@@ -330,6 +312,10 @@
         <p><span class="q">Compatibility / upgrade paths?</span> Test-driven matrix (#723 §7/§4) + manifest ranges (#13225). Clearer, not murkier.</p>
         <p><span class="q">Shouldn't 2.11 have been OSD 3.0?</span> By SemVer, yes: the AngularJS removal (<span class="mono">#4993</span>, PR <span class="mono">#5086</span>) broke <b>17 enumerated items</b> — 1 internal API change, 16 removed exports, plus AngularJS global styles — textbook item-8 major territory, and a migration notice told plugin authors to audit their code. But "3.0" was already owned by the engine's future release (May 2025, Lucene 10); an OSD 3.0 in Oct 2023 would have claimed pairing with an engine 3.0 that did not exist. So the break shipped in a minor — and it was never backported to the 1.3 / 2.10.x maintenance lines (their branch tips still declare <span class="mono">angular ^1.8.x</span>): upgrading to 2.11 was the only path to the CVE fix.</p>
         <p><span class="q">Why not time the AngularJS removal to the engine's next major?</span> Because the dates never line up — and that is the point. AngularJS went EOL in Dec 2021; the removal was ready and merged in Sep 2023 (PR <span class="mono">#5086</span>). The next engine major, 3.0, landed May 2025 — ~19 months later. There was no window to time it to: either every user stays on an EOL framework with known CVEs for 19 more months, or the breaking fix ships in a minor. It shipped in 2.11.0 (Oct 2023).</p>
+      </details>
+      <details>
+        <summary>Appendix · Innovation, second</summary>
+        <p>The same coupling that blocks patches also gates capability — a secondary motivation, deliberately behind security. <b>Gated today:</b> Rspack (the rust-based bundler that replaced 5-year-stale Webpack v4), React 18 (concurrent rendering, the modern plugin ecosystem), and OUI 2.0 (the next user-facing UI step). <b>After decoupling:</b> OSD patches faster <i>and</i> modernizes on its own schedule, with breaking runtime and build-tooling bumps (Node, React, the bundler) planned and announced — no more waiting for a Lucene-driven boundary to retire an EOL runtime.</p>
       </details>
     </div>
   </section>
