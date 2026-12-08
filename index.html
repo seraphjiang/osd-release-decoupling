@@ -135,7 +135,7 @@
   <section class="slide">
     <div class="kick">OpenSearch TSC · Briefing · 2026-12-10 · 15–20 min</div>
     <h1>Decoupling the OpenSearch Dashboards release from the engine</h1>
-    <p class="sub">Why, what, and so-what. The <b>how</b> lives in RFC&nbsp;#723. This session is the case for the change and the risks, security first.</p>
+    <p class="sub">Why, what, and how — RFC&nbsp;#723 carries all three. This session walks the <b>why</b> and the <b>what</b>, with the how in brief; the RFC holds the detail. Security first.</p>
     <div class="titleblock">
       <div><div class="lab">Presenters</div>Huan Jiang · Peter Zhu</div>
       <div><div class="lab">Scope</div>Release versioning only · not a fork</div>
@@ -234,9 +234,23 @@
     </div>
   </section>
 
-  <!-- 7 WHAT CHANGES -->
+  <!-- 7 WHAT DOES NOT CHANGE -->
   <section class="slide">
-    <h2><span class="n">06</span>What changes</h2>
+    <h2><span class="n">06</span>What does not change</h2>
+    <p class="sub">First, what stays exactly as it is — because most concerns about this proposal are concerns about things it does not touch.</p>
+    <div class="body">
+      <ul>
+        <li><b>Not a fork.</b> Dashboards remains part of the OpenSearch project — same foundation, same governance, same repositories, same maintainers, same contribution process.</li>
+        <li><b>The bundle stays.</b> OpenSearch distributions continue to ship with a tested, compatible Dashboards. Users who upgrade the bundle as one unit see the same experience as today.</li>
+        <li><b>Compatibility discipline stays.</b> Within a major version line, components maintain backward compatibility. Breaking changes get the treatment engine majors get today: compatibility testing and migration guidance.</li>
+        <li><b>The engine is untouched.</b> Nothing about OpenSearch core's versioning, cadence, or roadmap changes. This proposal is about Dashboards' number, not the engine's.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 WHAT CHANGES -->
+  <section class="slide">
+    <h2><span class="n">07</span>What changes</h2>
     <div class="body">
       <ul>
         <li><b>Independent versioning.</b> OSD versions on its own cadence and <b>declares</b> which engine versions each release supports (manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, <span class="tag">#13225</span>).</li>
@@ -248,9 +262,24 @@
     </div>
   </section>
 
-  <!-- 8 RISKS -->
+  <!-- 9 HOW, IN BRIEF -->
   <section class="slide">
-    <h2><span class="n">07</span>Risks &amp; mitigations</h2>
+    <h2><span class="n">08</span>How, in brief</h2>
+    <p class="sub">The mechanics in one page. The full design — alternatives, edge cases, open questions — is RFC&nbsp;#723; this is the map, not the territory.</p>
+    <div class="body">
+      <ul>
+        <li><b>Declared range.</b> Each OSD release declares the engine versions it supports, as a semver range in its manifest (<span class="tag">#13225</span>) — the same way Data Prepper declares "OpenSearch 1.0 and later" today.</li>
+        <li><b>Capability detection at runtime.</b> OSD already detects the backend it connects to; features a backend cannot support are hidden or disabled with a reason, not silently broken.</li>
+        <li><b>Compatibility proven by tests.</b> A CI matrix runs OSD against the supported engine versions; the published compatibility matrix is generated from those results.</li>
+        <li><b>Own cadence, same bundle.</b> OSD minors and patches release on OSD's schedule off the existing daily build; each engine distribution assembles the most recent tested OSD in its compatible set.</li>
+      </ul>
+      <p class="tl-note" style="margin-top:1.4em">Precedents, on a companion page: <a href="precedents.html">Not a new invention — independent versioning across the OpenSearch project</a></p>
+    </div>
+  </section>
+
+  <!-- 10 RISKS -->
+  <section class="slide">
+    <h2><span class="n">09</span>Risks &amp; mitigations</h2>
     <p class="sub">The part the TSC should weigh. Blast radius first.</p>
     <div class="body">
       <table>
@@ -266,9 +295,9 @@
     </div>
   </section>
 
-  <!-- 9 ECOSYSTEM -->
+  <!-- 11 ECOSYSTEM -->
   <section class="slide">
-    <h2><span class="n">08</span>Product &amp; ecosystem</h2>
+    <h2><span class="n">10</span>Product &amp; ecosystem</h2>
     <div class="body cols">
       <div class="panel"><h3>Easier</h3><ul>
         <li><b>Users</b> read supported engine versions off the matrix instead of inferring from a shared number</li>
