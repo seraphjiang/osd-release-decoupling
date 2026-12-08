@@ -160,8 +160,9 @@
       <div class="panel">
         <h3>What forces an OpenSearch major</h3>
         <ul>
-          <li><b>OS 2.0</b> → Lucene 9 <span class="tag">#2063</span> <span class="tag">#2480</span></li>
-          <li><b>OS 3.0</b> → Lucene 10 <span class="tag">#16935</span> <span class="tag">#16933</span></li>
+          <li><b>OS 2.0</b> → Lucene 9 <span class="tag">#2063</span> <span class="tag">PR #2560</span></li>
+          <li><b>OS 3.0</b> → Lucene 10 <span class="tag">#16935</span> <span class="tag">PR #16366</span></li>
+          <li><b>OS 1.0</b> is the exception: a fork of ES 7.10.2, it inherited Lucene 8.8.2 and minted its major for license/governance reasons — proof a major <i>can</i> be declared for non-Lucene reasons. That is the right OSD is asking for.</li>
           <li>JDK baseline (11→17→21) rides along</li>
           <li>A Lucene major changes the <b>on-disk segment/index format</b> — a breaking index-compatibility boundary (reindex/upgrade semantics).</li>
         </ul>
@@ -185,12 +186,12 @@
     <div class="body">
       <div class="stats" style="margin-bottom:1.6em">
         <div class="stat"><div class="big alert">~3 yrs</div><div class="cap">React 16 carried EOL (flagged 2023-01, #3275) until React 18 in the 3.x line</div></div>
-        <div class="stat"><div class="big alert">2+ yrs</div><div class="cap">Node 14→18 from proposal (2022-11, #2929) to delivery (2025-02)</div></div>
+        <div class="stat"><div class="big alert">~2.5 yrs</div><div class="cap">Node runtime catch-up: #2929 (2022-11) → Node 20 in 3.0.0 (2025-05) — 14→16→18 in steps, 18→20 only inside the engine's major, ~6 days after Node 18 EOL</div></div>
         <div class="stat"><div class="big">~8 wk</div><div class="cap">Average gap between 3.x releases — a fix that needs a release waits up to ~2 months</div></div>
       </div>
       <ul>
         <li><b>Patch cadence is the engine's, not ours.</b> OSD's security surface is dominated by the <b>npm / JavaScript dependency tree</b>, which produces advisories far more often than the JVM / Lucene stack. OSD specifically needs faster, independent patching.</li>
-        <li><b>The semver double-bind</b> <span class="tag">#4993</span>: AngularJS 1.x was EOL with live CVEs, fix = removal (breaks internal APIs). The next major (3.0) was ~18 months out, so OSD shipped the breaking removal inside a <b>minor (2.11)</b> to get the CVE fix out. Coupling forces a choice between holding a security fix and breaking semver.</li>
+        <li><b>The semver double-bind</b> <span class="tag">#4993</span>: AngularJS 1.x was EOL with live CVEs, fix = removal — <b>17 breaking items</b> enumerated in the notice. The next major (3.0) was ~18 months out, and that number was the engine's to give, not OSD's — so OSD shipped the breaking removal inside a <b>minor (2.11)</b> to get the CVE fix out. Coupling forces a choice between holding a security fix and breaking semver.</li>
         <li><b>Webpack v4</b> <span class="tag">#11080</span>: 5 years stale, still on insecure md4.</li>
         <li><b>Routine CVE hygiene</b> <span class="tag">#3008</span>: done as "haphazard manual resolutions" because the coupled process is heavy.</li>
       </ul>
@@ -205,9 +206,10 @@
         <thead><tr><th>Change OSD owns</th><th>Flagged</th><th>Landed</th><th>Carried</th><th>Why stuck</th></tr></thead>
         <tbody>
           <tr><td><b>React 16 → 18</b> <span class="mono">#3275/#11152</span></td><td class="mono">2023-01</td><td class="mono">3.x line '26</td><td class="mono em">~3 yrs</td><td>Breaking UI runtime; only crosses a major boundary</td></tr>
-          <tr><td><b>Node 14 → 18</b> <span class="mono">#2929/#8463</span></td><td class="mono">2022-11</td><td class="mono">2025-02</td><td class="mono em">2+ yrs</td><td>Breaking runtime; EOL raised while still shipping</td></tr>
+          <tr><td><b>Node 10 → 14 → 16 → 18</b> <span class="mono">#920/#2929</span></td><td class="mono">2021-11</td><td class="mono">2.10.0 · 2023-09</td><td class="mono em">stepped</td><td>14 in 2.0, 16 in 2.8, 18 in 2.10 — #2929's proposed direct 14→18 jump never happened</td></tr>
+          <tr><td><b>Node 18 → 20</b> <span class="mono">#8463/#9466</span></td><td class="mono">2024-10</td><td class="mono">3.0.0 · 2025-05</td><td class="mono em">EOL + 6 days</td><td>Landed only inside the engine's 3.0, ~6 days after Node 18 EOL; the 2.19 line stayed on EOL Node 18</td></tr>
           <tr><td><b>Webpack 4 → Rspack</b> <span class="mono">#11080</span></td><td class="mono">—</td><td class="mono">3.x line</td><td class="mono">5 yr stale</td><td>Insecure md4; only in the modernization push</td></tr>
-          <tr><td><b>AngularJS removal</b> <span class="mono">#4993</span></td><td class="mono">2022</td><td class="mono">2.11 (minor)</td><td class="mono em">double-bind</td><td>CVE forced a breaking change into a <b>minor</b></td></tr>
+          <tr><td><b>AngularJS removal</b> <span class="mono">#1558/#1560 · #4993</span></td><td class="mono">2022-05</td><td class="mono">2.11.0 · 2023-10</td><td class="mono em">double-bind</td><td>Flagged 2022 (CVE #1558, removal initiative #1560); notice #4993 (2023-09) — CVE forced a breaking change into a <b>minor</b></td></tr>
         </tbody>
       </table>
       <p class="tl-note" style="margin-top:1.4em">Pattern: OSD's reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK), yet share one version number.</p>
@@ -297,6 +299,7 @@
         <p><span class="q">Does every subcomponent cascade (Data Prepper, MA)?</span> No mandate; per-component decision. OSD is the clearest case. The MA failure mode is answered by a named owner + automated cadence + tenets.</p>
         <p><span class="q">Marketing / release / docs?</span> Per-release notes; automated patch cadence; latest-OSD docs + "introduced in" labels under a meta task.</p>
         <p><span class="q">Compatibility / upgrade paths?</span> Test-driven matrix (#723 §7/§4) + manifest ranges (#13225). Clearer, not murkier.</p>
+        <p><span class="q">Shouldn't 2.11 have been OSD 3.0?</span> By SemVer, yes: the AngularJS removal (<span class="mono">#4993</span>, PR <span class="mono">#5086</span>) broke <b>17 enumerated items</b> — 1 internal API change, 16 removed exports, plus AngularJS global styles — textbook item-8 major territory, and a migration notice told plugin authors to audit their code. But "3.0" was already owned by the engine's future release (May 2025, Lucene 10); an OSD 3.0 in Oct 2023 would have claimed pairing with an engine 3.0 that did not exist. So the break shipped in a minor — and it was never backported to the 1.3 / 2.10.x maintenance lines (their branch tips still declare <span class="mono">angular ^1.8.x</span>): upgrading to 2.11 was the only path to the CVE fix.</p>
       </details>
     </div>
   </section>
@@ -359,7 +362,7 @@
   });
   var bars=[
     {y1:2023,m1:1,y2:2026,m2:1,top:46,t:'React 16 EOL carried ~3 yrs (#3275)',d:'React 16.14 flagged EOL 2023-01 (#3275, still open), broke plugin authors on React 17+. React 18 only shipped in the 3.x line (#11080/#11152).'},
-    {y1:2022,m1:11,y2:2025,m2:2,top:80,t:'Node 14→18 took 2+ yrs (#2929)',d:'Node 14→18 proposed 2022-11 (#2929), delivered 2025-02. Node 18 EOL raised (#8463) while still shipping. Runtime bump = breaking = needs a major.'}
+    {y1:2022,m1:11,y2:2025,m2:5,top:80,t:'Node runtime catch-up (#2929 → #9466)',d:'Node 14→18 proposed 2022-11 (#2929); delivered in steps — 16 in 2.8 (2023-06), 18 in 2.10 (2023-09). Node 20 landed only inside the engine 3.0 (2025-05), ~6 days after Node 18 EOL (#8463); the 2.19 line stayed on EOL Node 18. Runtime bump = breaking = needs a major.'}
   ];
   bars.forEach(function(b){
     var el=document.createElement('div'); el.className='bar'; el.style.left=pos(b.y1,b.m1)+'%';
