@@ -191,7 +191,7 @@
       </div>
       <ul>
         <li><b>Patch cadence is the engine's, not ours.</b> OSD's security surface is dominated by the <b>npm / JavaScript dependency tree</b>, which produces advisories far more often than the JVM / Lucene stack. OSD specifically needs faster, independent patching.</li>
-        <li><b>The semver double-bind</b> <span class="tag">#4993</span>: AngularJS 1.x was EOL with live CVEs, fix = removal — <b>17 breaking items</b> enumerated in the notice. The next major (3.0) was ~18 months out, and that number was the engine's to give, not OSD's — so OSD shipped the breaking removal inside a <b>minor (2.11)</b> to get the CVE fix out. Coupling forces a choice between holding a security fix and breaking semver.</li>
+        <li><b>The semver double-bind</b> <span class="tag">#4993</span>: AngularJS 1.x was EOL with live CVEs, fix = removal — <b>17 breaking items</b> enumerated in the notice. The next major (3.0) was ~19 months out, and that number was the engine's to give, not OSD's. Waiting meant leaving every user on an EOL framework with live CVEs until May 2025; shipping meant breaking SemVer in a <b>minor (2.11)</b>. OSD shipped. Coupling is what made those the only two options.</li>
         <li><b>Webpack v4</b> <span class="tag">#11080</span>: 5 years stale, still on insecure md4.</li>
         <li><b>Routine CVE hygiene</b> <span class="tag">#3008</span>: done as "haphazard manual resolutions" because the coupled process is heavy.</li>
       </ul>
@@ -300,6 +300,7 @@
         <p><span class="q">Marketing / release / docs?</span> Per-release notes; automated patch cadence; latest-OSD docs + "introduced in" labels under a meta task.</p>
         <p><span class="q">Compatibility / upgrade paths?</span> Test-driven matrix (#723 §7/§4) + manifest ranges (#13225). Clearer, not murkier.</p>
         <p><span class="q">Shouldn't 2.11 have been OSD 3.0?</span> By SemVer, yes: the AngularJS removal (<span class="mono">#4993</span>, PR <span class="mono">#5086</span>) broke <b>17 enumerated items</b> — 1 internal API change, 16 removed exports, plus AngularJS global styles — textbook item-8 major territory, and a migration notice told plugin authors to audit their code. But "3.0" was already owned by the engine's future release (May 2025, Lucene 10); an OSD 3.0 in Oct 2023 would have claimed pairing with an engine 3.0 that did not exist. So the break shipped in a minor — and it was never backported to the 1.3 / 2.10.x maintenance lines (their branch tips still declare <span class="mono">angular ^1.8.x</span>): upgrading to 2.11 was the only path to the CVE fix.</p>
+        <p><span class="q">Why not time the AngularJS removal to the engine's next major?</span> Because the dates never line up — and that is the point. AngularJS went EOL in Dec 2021; the removal was ready and merged in Sep 2023 (PR <span class="mono">#5086</span>). The next engine major, 3.0, landed May 2025 — ~19 months later. There was no window to time it to: either every user stays on an EOL framework with known CVEs for 19 more months, or the breaking fix ships in a minor. It shipped in 2.11.0 (Oct 2023).</p>
       </details>
     </div>
   </section>
