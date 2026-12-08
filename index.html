@@ -52,6 +52,8 @@
   h2{font-size:clamp(1.4rem,3.4vw,2.5rem); font-weight:750; letter-spacing:-.015em;
      margin-bottom:.1em}
   h2 .n{font-family:var(--mono); color:var(--accent); font-weight:600; margin-right:.6em}
+  h2 .rfc{margin-left:auto; font-family:var(--mono); font-size:.68rem;
+    font-weight:500; letter-spacing:.12em; color:var(--mute); white-space:nowrap}
   .sub{color:var(--mute); font-size:1rem; margin-top:.4em; max-width:70ch}
   .body{margin-top:clamp(16px,2.5vh,34px); flex:1; min-height:0; overflow:auto}
   ul{list-style:none; display:flex; flex-direction:column; gap:.7em}
@@ -145,7 +147,7 @@
 
   <!-- 2 THE COUPLING / TIMELINE -->
   <section class="slide">
-    <h2><span class="n">01</span>The coupling is structural, not chosen</h2>
+    <h2><span class="n">01</span>The coupling is structural, not chosen<span class="rfc">RFC #723 · §1</span></h2>
     <p class="sub">Every OSD release carries the <b>identical version number</b> as the engine. The two bars below are how long OSD carried a known-EOL runtime it could not ship a fix for. Hover any marker.</p>
     <div class="body">
       <div class="tl" id="timeline"></div>
@@ -155,7 +157,7 @@
 
   <!-- 3 ENGINE MAJOR = LUCENE -->
   <section class="slide">
-    <h2><span class="n">02</span>The engine major is primarily Lucene</h2>
+    <h2><span class="n">02</span>The engine major is primarily Lucene<span class="rfc">RFC #723 · §1</span></h2>
     <div class="body cols">
       <div class="panel">
         <h3>What forces an OpenSearch major</h3>
@@ -181,7 +183,7 @@
 
   <!-- 4 SECURITY TOP CONCERN -->
   <section class="slide">
-    <h2><span class="n">03</span>Security is the top concern</h2>
+    <h2><span class="n">03</span>Security is the top concern<span class="rfc">RFC #723 · §4</span></h2>
     <p class="sub">Coupling makes OSD hold known-vulnerable code it cannot patch on its own timeline.</p>
     <div class="body">
       <div class="stats" style="margin-bottom:1.6em">
@@ -200,7 +202,7 @@
 
   <!-- 5 EVIDENCE TABLE -->
   <section class="slide">
-    <h2><span class="n">04</span>The evidence, from our own backlog</h2>
+    <h2><span class="n">04</span>The evidence, from our own backlog<span class="rfc">RFC #723 · §1 · §3</span></h2>
     <div class="body">
       <table>
         <thead><tr><th>Change OSD owns</th><th>Flagged</th><th>Landed</th><th>Carried</th><th>Why stuck</th></tr></thead>
@@ -210,6 +212,7 @@
           <tr><td><b>Node 18 → 20</b> <span class="mono">#8463/#9466</span></td><td class="mono">2024-10</td><td class="mono">3.0.0 · 2025-05</td><td class="mono em">EOL + 6 days</td><td>Landed only inside the engine's 3.0, ~6 days after Node 18 EOL; the 2.19 line stayed on EOL Node 18</td></tr>
           <tr><td><b>Webpack 4 → Rspack</b> <span class="mono">#11080</span></td><td class="mono">—</td><td class="mono">3.x line</td><td class="mono">5 yr stale</td><td>Insecure md4; only in the modernization push</td></tr>
           <tr><td><b>AngularJS removal</b> <span class="mono">#1558/#1560 · #4993</span></td><td class="mono">2022-05</td><td class="mono">2.11.0 · 2023-10</td><td class="mono em">double-bind</td><td>Flagged 2022 (CVE #1558, removal initiative #1560); notice #4993 (2023-09) — CVE forced a breaking change into a <b>minor</b></td></tr>
+          <tr><td><b>OSD 3.0's own breaking list</b> <span class="mono">#9253</span></td><td class="mono">2025-01</td><td class="mono">3.0.0 · 2025-05</td><td class="mono em">engine's window</td><td>Node 20, client changes, removed apps &amp; deprecated APIs — a full major's worth of OSD's own breaks, shippable only inside the engine's 3.0</td></tr>
         </tbody>
       </table>
       <p class="tl-note" style="margin-top:1.4em">Pattern: OSD's reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK), yet share one version number.</p>
@@ -218,7 +221,7 @@
 
   <!-- 6 WHAT DOES NOT CHANGE -->
   <section class="slide">
-    <h2><span class="n">05</span>What does not change</h2>
+    <h2><span class="n">05</span>What does not change<span class="rfc">RFC #723 · §2 · §5</span></h2>
     <p class="sub">First, what stays exactly as it is — because most concerns about this proposal are concerns about things it does not touch.</p>
     <div class="body">
       <ul>
@@ -232,7 +235,7 @@
 
   <!-- 7 WHAT CHANGES -->
   <section class="slide">
-    <h2><span class="n">06</span>What changes</h2>
+    <h2><span class="n">06</span>What changes<span class="rfc">RFC #723 · §4</span></h2>
     <div class="body">
       <ul>
         <li><b>Independent versioning.</b> OSD versions on its own cadence and <b>declares</b> which engine versions each release supports (manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, <span class="tag">#13225</span>).</li>
@@ -246,13 +249,14 @@
 
   <!-- 8 HOW, IN BRIEF -->
   <section class="slide">
-    <h2><span class="n">07</span>How, in brief</h2>
+    <h2><span class="n">07</span>How, in brief<span class="rfc">RFC #723 · §6 · §7</span></h2>
     <p class="sub">The mechanics in one page. The full design — alternatives, edge cases, open questions — is RFC&nbsp;#723; this is the map, not the territory.</p>
     <div class="body">
       <ul>
         <li><b>Declared range.</b> Each OSD release declares the engine versions it supports, as a semver range in its manifest (<span class="tag">#13225</span>) — the same way Data Prepper declares "OpenSearch 1.0 and later" today.</li>
         <li><b>Capability detection at runtime.</b> OSD already detects the backend it connects to; features a backend cannot support are hidden or disabled with a reason, not silently broken.</li>
         <li><b>Compatibility proven by tests.</b> A CI matrix runs OSD against the supported engine versions; the published compatibility matrix is generated from those results.</li>
+        <li><b>OSD's own breaks get a major — and a migration path.</b> Deprecations are announced at least a minor ahead and removed only in a major; each major publishes its breaking-changes list up front, as #9253 did for 3.0 and #4993 for 2.11. Saved objects migrate automatically on upgrade, and upgrade tests carry previous-major fixtures through the new build before it ships.</li>
         <li><b>Own cadence, same bundle.</b> OSD minors and patches release on OSD's schedule off the existing daily build; each engine distribution assembles the most recent tested OSD in its compatible set.</li>
       </ul>
       <p class="tl-note" style="margin-top:1.4em">Precedents, on a companion page: <a href="precedents.html">Not a new invention — independent versioning across the OpenSearch project</a></p>
@@ -261,7 +265,7 @@
 
   <!-- 9 RISKS -->
   <section class="slide">
-    <h2><span class="n">08</span>Risks &amp; mitigations</h2>
+    <h2><span class="n">08</span>Risks &amp; mitigations<span class="rfc">RFC #723 · §7 · §10</span></h2>
     <p class="sub">The part the TSC should weigh. Blast radius first.</p>
     <div class="body">
       <table>
@@ -279,7 +283,7 @@
 
   <!-- 10 ECOSYSTEM -->
   <section class="slide">
-    <h2><span class="n">09</span>Product &amp; ecosystem</h2>
+    <h2><span class="n">09</span>Product &amp; ecosystem<span class="rfc">RFC #723 · §9 · §4</span></h2>
     <div class="body cols">
       <div class="panel"><h3>Easier</h3><ul>
         <li><b>Users</b> read supported engine versions off the matrix instead of inferring from a shared number</li>
@@ -312,6 +316,7 @@
         <p><span class="q">Compatibility / upgrade paths?</span> Test-driven matrix (#723 §7/§4) + manifest ranges (#13225). Clearer, not murkier.</p>
         <p><span class="q">Shouldn't 2.11 have been OSD 3.0?</span> By SemVer, yes: the AngularJS removal (<span class="mono">#4993</span>, PR <span class="mono">#5086</span>) broke <b>17 enumerated items</b> — 1 internal API change, 16 removed exports, plus AngularJS global styles — textbook item-8 major territory, and a migration notice told plugin authors to audit their code. But "3.0" was already owned by the engine's future release (May 2025, Lucene 10); an OSD 3.0 in Oct 2023 would have claimed pairing with an engine 3.0 that did not exist. So the break shipped in a minor — and it was never backported to the 1.3 / 2.10.x maintenance lines (their branch tips still declare <span class="mono">angular ^1.8.x</span>): upgrading to 2.11 was the only path to the CVE fix.</p>
         <p><span class="q">Why not time the AngularJS removal to the engine's next major?</span> Because the dates never line up — and that is the point. AngularJS went EOL in Dec 2021; the removal was ready and merged in Sep 2023 (PR <span class="mono">#5086</span>). The next engine major, 3.0, landed May 2025 — ~19 months later. There was no window to time it to: either every user stays on an EOL framework with known CVEs for 19 more months, or the breaking fix ships in a minor. It shipped in 2.11.0 (Oct 2023).</p>
+        <p><b>When OSD itself ships a breaking change, what is the migration path?</b> Three parts, all existing practice made explicit: the break is announced at least one minor ahead and lands only in a major; the major's breaking-changes list is published up front and tracked item by item (<span class="mono">#9253</span> for 3.0, <span class="mono">#4993</span> for 2.11); and the upgrade itself is tested — saved objects migrate automatically, configuration renames ship with deprecation warnings and a documented mapping, and upgrade tests run previous-major fixtures through the new build as a release gate.</p>
       </details>
       <details>
         <summary>Appendix · Innovation, second</summary>
