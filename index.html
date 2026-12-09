@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSD Release Decoupling — TSC Briefing, Dec 11 2026</title>
+<title>OSD Release Decoupling: TSC Briefing, Dec 11 2026</title>
 <base target="_blank">
 <style>
   :root{
@@ -127,7 +127,7 @@
 
   <!-- 0 MASTHEAD -->
   <section class="slide">
-    <div class="kick">OpenSearch TSC · Briefing · 2026-12-11 · 15–20 min</div>
+    <div class="kick">OpenSearch TSC · Briefing · 2026-12-11 · 15 to 20 min</div>
     <h1>Decoupling the OpenSearch Dashboards release from the engine</h1>
     <p class="sub">Why, what, and so-what. The <b>how</b> lives in RFC&nbsp;#723. This session is the case for the change and the risks, security first.</p>
     <div class="titleblock">
@@ -215,7 +215,7 @@
         </div>
       </div>
       <div class="panel good" style="margin-top:1.2em">
-        <h3>Migration options for customers — as tenets</h3>
+        <h3>Migration options for customers, as tenets</h3>
         <ul>
           <li><b>Script:</b> provide an automated migration where config or saved-object state must change</li>
           <li><b>SOP:</b> a documented operator runbook (upgrade order, verification, rollback)</li>
@@ -243,7 +243,7 @@
       <div class="panel good">
         <h3>What does NOT change</h3>
         <ul>
-          <li>Same project, same TSC governance, same docs site — <b>not a fork</b></li>
+          <li>Same project, same TSC governance, same docs site, <b>not a fork</b></li>
           <li>The plugin API contract stays stable unless intentionally and announced</li>
           <li>Customers still get tested, compatible OSD + engine combinations</li>
           <li>OSD still never blocks the engine; the engine never blocks OSD</li>
@@ -277,7 +277,7 @@
         <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
         <tbody>
           <tr><td>Seen as drifting into a separate project</td><td>Less a risk than a product direction: OSD is already a general analytics UI across many data sources (OpenSearch is one). Shared governance, docs site, community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.</td></tr>
-          <tr><td>"Separate cycle → goes dark / uncelebrated" (the MA &amp; clients fear)</td><td>Named release owner + automated cadence + release tenets, committed up front — cadence does not depend on heroics.</td></tr>
+          <tr><td>"Separate cycle → goes dark / uncelebrated" (the MA &amp; clients fear)</td><td>Named release owner + automated cadence + release tenets, committed up front, so cadence does not depend on heroics.</td></tr>
           <tr><td>Release-process churn</td><td>Automated patch cadence with gates; routine fixes leave the heavy major process.</td></tr>
           <tr><td>Docs: one <span class="mono">latest</span> no longer spans both</td><td>Docs already in a separate <span class="mono">_dashboards</span> collection; distinct <span class="mono">opensearch_dashboards_version</span> already exists. Latest-OSD docs + "introduced in" labels; tracked under a meta task.</td></tr>
           <tr><td>Compatibility confusion at upgrade</td><td>Published tested matrix + manifest range + a migration path and notice for every breaking change.</td></tr>
@@ -350,8 +350,8 @@
     for(var y=2021;y<=2027;y++){var e=document.createElement('div'); e.className='yr'; e.style.left=pos(y,1)+'%'; e.textContent=y; axis.appendChild(e);}
     var markers=[
       {y:2021,m:7,t:'OSD 1.0',major:true,d:'OSD 1.0.0 (2021-07-13). Fork launch, tied to OpenSearch 1.0.'},
-      {y:2022,m:5,t:'OSD 2.0',major:true,d:'OSD 2.0.0 (2022-05-26). Engine major driven by Lucene 9 / JDK — not an OSD reason.'},
-      {y:2025,m:5,t:'OSD 3.0',major:true,d:'OSD 3.0.0 (2025-05-01). Engine major driven by Lucene 10 / JDK 21 — not an OSD reason.'},
+      {y:2022,m:5,t:'OSD 2.0',major:true,d:'OSD 2.0.0 (2022-05-26). Engine major driven by Lucene 9 / JDK, not an OSD reason.'},
+      {y:2025,m:5,t:'OSD 3.0',major:true,d:'OSD 3.0.0 (2025-05-01). Engine major driven by Lucene 10 / JDK 21, not an OSD reason.'},
       {y:2023,m:10,t:'Angular→2.11',major:false,d:'AngularJS removal (#4993): a breaking, security-driven removal forced into a MINOR (2.11) because the 3.0 major was ~18 months away.'}
     ];
     markers.forEach(function(mk){
