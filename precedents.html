@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not a New Invention — Independent Versioning in the OpenSearch Project</title>
+<style>
+  :root{
+    --paper: oklch(0.985 0.004 200);
+    --panel: oklch(0.965 0.006 200);
+    --ink:   oklch(0.24 0.02 250);
+    --mute:  oklch(0.52 0.015 245);
+    --hair:  oklch(0.86 0.01 230);
+    --accent:oklch(0.55 0.12 196);
+    --accent-ink: oklch(0.40 0.11 196);
+    --alert: oklch(0.55 0.17 28);
+    --alert-bg: oklch(0.95 0.04 40);
+    --sans: ui-sans-serif, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper: oklch(0.20 0.02 250); --panel: oklch(0.25 0.02 250);
+      --ink: oklch(0.94 0.01 220); --mute: oklch(0.70 0.02 235);
+      --hair: oklch(0.38 0.02 245); --accent: oklch(0.72 0.12 196);
+      --accent-ink: oklch(0.80 0.12 196); --alert: oklch(0.72 0.16 32);
+      --alert-bg: oklch(0.30 0.06 35);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink); font-family:var(--sans);
+       font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased}
+  main{max-width:1060px; margin:0 auto; padding:clamp(24px,5vw,64px) clamp(18px,4vw,48px) 80px}
+  .kick{font-family:var(--mono); font-size:.72rem; letter-spacing:.22em;
+        text-transform:uppercase; color:var(--accent-ink); margin-bottom:1.1em}
+  h1{font-size:clamp(1.9rem,4.6vw,3.2rem); line-height:1.05; font-weight:800; letter-spacing:-.02em; max-width:22ch}
+  h2{font-size:1.35rem; font-weight:750; letter-spacing:-.01em; margin:2.2em 0 .5em}
+  h2 .n{font-family:var(--mono); color:var(--accent); font-weight:600; margin-right:.55em}
+  .sub{color:var(--mute); margin-top:.7em; max-width:72ch}
+  p{max-width:78ch; margin:.6em 0}
+  .mono{font-family:var(--mono)}
+  .em{color:var(--alert); font-weight:700}
+  blockquote{border-left:3px solid var(--accent); background:var(--panel);
+    padding:1em 1.2em; margin:1.2em 0; border-radius:0 8px 8px 0; max-width:82ch}
+  blockquote .src{display:block; margin-top:.6em; color:var(--mute); font-size:.85rem; font-family:var(--mono)}
+  table{width:100%; border-collapse:collapse; font-size:.93rem; margin:1em 0}
+  th,td{text-align:left; padding:.6em .7em; border-bottom:1px solid var(--hair); vertical-align:top}
+  th{font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)}
+  tr.hl td{background:var(--alert-bg)}
+  td .mono{font-size:.86rem}
+  ol,ul{margin:.6em 0 .6em 1.3em; max-width:78ch}
+  li{margin:.45em 0}
+  li b{font-weight:700}
+  .back{font-family:var(--mono); font-size:.8rem}
+  .srcs{color:var(--mute); font-size:.82rem; margin-top:3em; border-top:1px solid var(--hair); padding-top:1em}
+  a{color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">← TSC briefing deck</a></p>
+  <div class="kick" style="margin-top:1.4em">Companion page · OSD release decoupling · RFC #723</div>
+  <h1>Not a new invention</h1>
+  <p class="sub">Independent versioning already exists across the OpenSearch project — declared in the project's own release documentation and practiced for years. OpenSearch Dashboards is not asking to pioneer a model. It is the outlier that does not have it yet.</p>
+
+  <h2><span class="n">01</span>The project's own policy</h2>
+  <blockquote>
+    "The OpenSearch project releases as versioned distributions of OpenSearch, OpenSearch Dashboards, and the OpenSearch plugins. It follows semantic versioning. <b>Software, such as Data Prepper, clients, and the Logstash output plugin, are versioned independently of the OpenSearch Project. They also may have independent releases from the main project distributions.</b>"
+    <span class="src">— opensearch-project/opensearch-build, README, "Releases and Versions"</span>
+  </blockquote>
+  <p>The project already maintains two categories: the <b>distribution</b> (engine, Dashboards, in-engine plugins — one shared version) and <b>independently versioned software</b> (components that talk to the engine over its APIs — their own versions, their own cadence). RFC #723 proposes moving one component from the first category to the second. Nothing about the second category needs to be invented, staffed, or piloted — it is running today.</p>
+
+  <h2><span class="n">02</span>The comparison</h2>
+  <table>
+    <thead><tr><th>Component</th><th>What it is</th><th>Its version today</th><th>Meanwhile, the engine</th><th>How compatibility works</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Data Prepper</b></td>
+        <td>Server-side data collector; separate process, writes to the engine over REST</td>
+        <td class="mono">2.17.1 · Nov 2026 — a 2.x line that never took a 3.x</td>
+        <td class="mono">3.x since May 2025</td>
+        <td>Declared range (below), behavior adaptation, CI test matrix</td>
+      </tr>
+      <tr>
+        <td><b>Clients</b> <span class="mono">(e.g. opensearch-py)</span></td>
+        <td>Language clients; talk to the engine over REST</td>
+        <td class="mono">py 3.2.0 · Apr 2026; its 3.0.0 shipped Jun 2025</td>
+        <td class="mono">3.0.0 · May 2025</td>
+        <td>Majors loosely aligned <i>by choice</i>; minors and patches on their own cadence; compatibility declared per client</td>
+      </tr>
+      <tr>
+        <td><b>OpenSearch Benchmark</b></td>
+        <td>Benchmarking tool; run against a target cluster</td>
+        <td class="mono">2.5.0 · Oct 2026, with a 1.20.x line maintained in parallel</td>
+        <td class="mono">3.x</td>
+        <td>Run against clusters of many versions; its own two version lines coexist</td>
+      </tr>
+      <tr>
+        <td><b>OpenSearch Kubernetes Operator</b></td>
+        <td>Operator that deploys and manages OpenSearch clusters</td>
+        <td class="mono">3.0.0 · Sep 2026</td>
+        <td class="mono">3.0.0 · May 2025 — same number, 16 months apart</td>
+        <td>Manages clusters across versions; its schedule is its own</td>
+      </tr>
+      <tr>
+        <td><b>OpenSearch CLI</b></td>
+        <td>Command-line tool; talks to the engine over REST</td>
+        <td class="mono">1.2.0 · Nov 2023 — never adopted the 2.x / 3.x numbering</td>
+        <td class="mono">2.x, then 3.x</td>
+        <td>REST API surface; no shared number needed</td>
+      </tr>
+      <tr>
+        <td><b>Logstash output plugin</b></td>
+        <td>Ships data into OpenSearch from Logstash</td>
+        <td class="mono">Own version line</td>
+        <td class="mono">—</td>
+        <td>Named in the build README as independently versioned</td>
+      </tr>
+      <tr class="hl">
+        <td><b>OpenSearch Dashboards</b></td>
+        <td>The project's UI; a separate Node.js process that talks to the engine over REST — architecturally like the rows above, not like an in-engine plugin</td>
+        <td class="mono em">Identical to the engine's number, always</td>
+        <td class="mono">—</td>
+        <td>Compatibility is <i>assumed</i> from the shared number. It is the only component in its architectural class that cannot declare its own major.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">03</span>How Data Prepper solves compatibility — the worked example</h2>
+  <p>Data Prepper is the closest analogue: a separate process, in the same project, whose whole job is talking to the engine. It has never shared the engine's version number, and it handles compatibility four ways — the same four mechanisms RFC #723 proposes for Dashboards:</p>
+  <ol>
+    <li><b>A stable API surface, not a shared number.</b> Data Prepper's OpenSearch sink writes over the REST bulk/index/template APIs. There is no in-process dependency, so there is nothing for a shared version number to protect.</li>
+    <li><b>A declared support range.</b> The sink's documentation states it plainly: it "supports OpenSearch 1.0 and later and Elasticsearch 7.3 and later." One Data Prepper release spans every engine major — 1.x, 2.x, 3.x — because the range is declared, not inferred from matching numbers.</li>
+    <li><b>Behavior adapts to the backend.</b> The <span class="mono">distribution_version</span> setting switches behavior (template type, compression defaults) depending on what is on the other end — capability adaptation instead of lockstep.</li>
+    <li><b>A CI test matrix, not an assumption.</b> Dedicated integration-test workflows run the sink against a matrix of server versions. Compatibility is proven by tests — exactly the test-driven matrix the RFC proposes for OSD.</li>
+  </ol>
+  <p>When Data Prepper 2.0 shipped, the announcement made the same point in one line: it "retains compatibility with all current versions of OpenSearch" — while carrying its own major number the engine never had.</p>
+
+  <h2><span class="n">04</span>What this means for the proposal</h2>
+  <ul>
+    <li><b>The category already exists.</b> The project's release documentation names it; at least five components live in it. The RFC asks to reclassify one component, not to create a category.</li>
+    <li><b>The compatibility machinery already exists.</b> Declared ranges, behavior adaptation, and test matrices are how the independently versioned components work today. OSD would adopt a running model, not prototype one.</li>
+    <li><b>The distribution does not change.</b> The bundle keeps shipping a tested engine + Dashboards pairing. What changes is that the pairing is chosen and tested, rather than forced to share a number.</li>
+    <li><b>The "plugin" framing does not survive the comparison.</b> In-engine plugins share the engine's number because they run inside its process and compile against its APIs. Every component that instead runs as its own process and talks over REST — Data Prepper, the clients, the CLI, the operator — versions independently. OSD's architecture matches the second group. Its versioning is the only thing that still treats it as the first.</li>
+  </ul>
+
+  <p class="srcs">Sources: GitHub release records for opensearch-project/data-prepper, opensearch-py, opensearch-benchmark, opensearch-k8s-operator, and opensearch-cli (checked Dec 7, 2026); opensearch-project/opensearch-build README, "Releases and Versions"; OpenSearch Documentation, Data Prepper OpenSearch sink; "Announcing Data Prepper 2.0.0," opensearch.org.</p>
+</main>
+</body>
+</html>
