@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSD Release Decoupling — TSC Briefing, Dec 10 2026</title>
+<title>OSD Release Decoupling — TSC Briefing, Dec 11 2026</title>
 <base target="_blank">
 <style>
   :root{
@@ -44,7 +44,6 @@
     opacity:0; transition:opacity .28s ease;
   }
   .slide.live{display:flex; opacity:1}
-  /* masthead title block */
   .kick{font-family:var(--mono); font-size:.72rem; letter-spacing:.22em;
         text-transform:uppercase; color:var(--accent-ink); margin-bottom:1.2em}
   h1{font-size:clamp(1.9rem,5.2vw,4rem); line-height:1.02; font-weight:800;
@@ -52,39 +51,45 @@
   h2{font-size:clamp(1.4rem,3.4vw,2.5rem); font-weight:750; letter-spacing:-.015em;
      margin-bottom:.1em}
   h2 .n{font-family:var(--mono); color:var(--accent); font-weight:600; margin-right:.6em}
-  .sub{color:var(--mute); font-size:1rem; margin-top:.4em; max-width:70ch}
+  .sub{color:var(--mute); font-size:1rem; margin-top:.4em; max-width:74ch}
   .body{margin-top:clamp(16px,2.5vh,34px); flex:1; min-height:0; overflow:auto}
   ul{list-style:none; display:flex; flex-direction:column; gap:.7em}
-  li{position:relative; padding-left:1.4em; max-width:82ch}
+  li{position:relative; padding-left:1.4em; max-width:88ch}
   li::before{content:"▸"; position:absolute; left:0; color:var(--accent); font-size:.8em; top:.2em}
   li b{font-weight:700}
   .mono{font-family:var(--mono)}
   .em{color:var(--alert); font-weight:700}
+  .ok{color:var(--ok); font-weight:700}
   .tag{font-family:var(--mono); font-size:.7rem; background:var(--panel);
        border:1px solid var(--hair); border-radius:3px; padding:.1em .5em; white-space:nowrap}
-  /* title-block footer on masthead */
   .titleblock{display:grid; grid-template-columns:repeat(3,1fr); gap:0;
     border:1px solid var(--hair); margin-top:auto; font-family:var(--mono); font-size:.74rem}
   .titleblock div{padding:.7em 1em; border-right:1px solid var(--hair)}
   .titleblock div:last-child{border-right:0}
   .titleblock .lab{color:var(--mute); text-transform:uppercase; letter-spacing:.14em; font-size:.62rem}
-  /* two-col */
-  .cols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,3vw,48px); height:100%}
-  @media(max-width:820px){.cols{grid-template-columns:1fr; overflow:auto}}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,3vw,48px)}
+  .cols.tall{height:100%}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
   .panel{background:var(--panel); border:1px solid var(--hair); border-radius:8px;
          padding:clamp(14px,1.8vw,26px)}
   .panel h3{font-size:.95rem; font-family:var(--mono); letter-spacing:.06em;
             text-transform:uppercase; margin-bottom:.8em; color:var(--accent-ink)}
   .panel.alert{border-color:var(--alert); background:var(--alert-bg)}
   .panel.alert h3{color:var(--alert)}
-  /* data table */
+  .panel.good{border-color:var(--ok)}
+  .panel.good h3{color:var(--ok)}
+  .cat{border-left:3px solid var(--accent); padding:.1em 0 .1em 1em; margin-bottom:1em; max-width:92ch}
+  .cat h4{font-size:1.05rem; font-weight:750; margin-bottom:.2em}
+  .cat p{color:var(--mute); font-size:.95rem}
+  .cat .ex{color:var(--ink); font-size:.9rem; margin-top:.35em}
   table{width:100%; border-collapse:collapse; font-size:.92rem}
   th,td{text-align:left; padding:.55em .7em; border-bottom:1px solid var(--hair); vertical-align:top}
   th{font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)}
   td .mono{font-size:.86rem}
   tr:hover td{background:var(--panel)}
-  /* timeline */
-  .tl{position:relative; margin-top:1.5em; padding:2.4em 0 1em}
+  .matrix td, .matrix th{text-align:center; font-family:var(--mono)}
+  .matrix td:first-child, .matrix th:first-child{text-align:left}
+  .tl{position:relative; margin-top:1.2em; padding:2.4em 0 1em}
   .axis{position:relative; height:2px; background:var(--hair)}
   .yr{position:absolute; top:-1.8em; transform:translateX(-50%); font-family:var(--mono);
       font-size:.72rem; color:var(--mute)}
@@ -95,21 +100,13 @@
   .mk.major{width:18px; height:18px; top:-.72em; background:var(--accent-ink)}
   .mk .lbl{position:absolute; bottom:1.4em; left:50%; transform:translateX(-50%);
      font-family:var(--mono); font-size:.72rem; white-space:nowrap; color:var(--accent-ink); font-weight:700}
-  .bar{position:absolute; height:26px; border-radius:4px; display:flex; align-items:center;
-       padding:0 .7em; font-family:var(--mono); font-size:.72rem; color:#fff; cursor:default;
+  .bar{position:absolute; height:24px; border-radius:4px; display:flex; align-items:center;
+       padding:0 .7em; font-family:var(--mono); font-size:.7rem; color:#fff; cursor:default;
        background:var(--alert); opacity:.92; white-space:nowrap; overflow:hidden}
-  .bar.n{background:var(--mute)}
-  .tl-note{font-family:var(--mono); font-size:.76rem; color:var(--mute); margin-top:3.4em}
+  .tl-note{font-family:var(--mono); font-size:.76rem; color:var(--mute); margin-top:3.2em}
   .pop{position:fixed; z-index:20; max-width:320px; background:var(--ink); color:var(--paper);
     padding:.8em 1em; border-radius:6px; font-size:.82rem; line-height:1.45; display:none; box-shadow:0 8px 30px rgba(0,0,0,.3)}
   .pop.show{display:block}
-  /* stat */
-  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,2vw,28px)}
-  .stat{border-left:3px solid var(--accent); padding:.3em 0 .3em 1em}
-  .stat .big{font-family:var(--mono); font-size:clamp(1.8rem,4vw,3rem); font-weight:800; line-height:1; color:var(--ink)}
-  .stat .big.alert{color:var(--alert)}
-  .stat .cap{color:var(--mute); font-size:.82rem; margin-top:.5em; max-width:26ch}
-  /* chrome */
   .chrome{position:fixed; left:0; right:0; bottom:0; height:4px; background:transparent; z-index:30}
   .chrome .fill{height:100%; background:var(--accent); transition:width .28s ease}
   .nav{position:fixed; bottom:14px; right:18px; display:flex; gap:6px; align-items:center; z-index:31; font-family:var(--mono); font-size:.74rem; color:var(--mute)}
@@ -121,19 +118,16 @@
   .dots i.on{background:var(--accent); transform:scale(1.35)}
   .pagenum{position:fixed; top:16px; right:20px; font-family:var(--mono); font-size:.72rem; color:var(--mute); z-index:31}
   .hint{position:fixed; bottom:14px; left:18px; font-family:var(--mono); font-size:.68rem; color:var(--mute); z-index:31}
-  details{margin-top:.6em; border:1px solid var(--hair); border-radius:6px; padding:.4em .8em; background:var(--panel)}
-  summary{cursor:pointer; font-weight:650; font-size:.95rem}
-  details[open] summary{margin-bottom:.5em; color:var(--accent-ink)}
-  details p{font-size:.9rem; color:var(--ink); margin:.3em 0}
   .q{font-weight:700}
+  .qa p{max-width:92ch; margin-bottom:.7em; font-size:.98rem}
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
 
-  <!-- 1 MASTHEAD -->
+  <!-- 0 MASTHEAD -->
   <section class="slide">
-    <div class="kick">OpenSearch TSC · Briefing · 2026-12-10 · 15–20 min</div>
+    <div class="kick">OpenSearch TSC · Briefing · 2026-12-11 · 15–20 min</div>
     <h1>Decoupling the OpenSearch Dashboards release from the engine</h1>
     <p class="sub">Why, what, and so-what. The <b>how</b> lives in RFC&nbsp;#723. This session is the case for the change and the risks, security first.</p>
     <div class="titleblock">
@@ -143,168 +137,172 @@
     </div>
   </section>
 
-  <!-- 2 THE COUPLING / TIMELINE -->
+  <!-- 1 WHY -->
   <section class="slide">
-    <h2><span class="n">01</span>The coupling is structural, not chosen</h2>
-    <p class="sub">Every OSD release carries the <b>identical version number</b> as the engine. The two bars below are how long OSD carried a known-EOL runtime it could not ship a fix for. Hover any marker.</p>
+    <h2><span class="n">01</span>Why: what the RFC calls out</h2>
+    <p class="sub">Three classes of change OSD owns that today have nowhere to land except the engine's major boundary. The version number is shared with the engine, so OSD cannot bump for its own reasons.</p>
     <div class="body">
+      <div class="cat">
+        <h4>1. Forced breaking changes from the runtime and upstream</h4>
+        <p>Node.js, React, and CVE-driven upgrades are breaking changes; to take the fix, OSD must bump a major. Security sits here.</p>
+        <p class="ex"><b>Examples:</b> React 16&rarr;18 carried EOL <span class="em">~3 yrs</span> <span class="tag">#3275</span>; Node 14&rarr;18 took <span class="em">2+ yrs</span> <span class="tag">#2929</span>; an AngularJS CVE forced a breaking removal into a <b>minor (2.11)</b> because the next major was ~18 months away <span class="tag">#4993</span>.</p>
+      </div>
+      <div class="cat">
+        <h4>2. OSD-owned user-facing features</h4>
+        <p>Large UX changes OSD decides on its own cadence, independent of any engine release.</p>
+        <p class="ex"><b>Examples:</b> Workspace, Homepage v2, new visualizations, Explorer as the default experience.</p>
+      </div>
+      <div class="cat">
+        <h4>3. Future roadmap features and framework upgrades</h4>
+        <p>Planned modernization that should land when ready, not when the engine cuts a major.</p>
+        <p class="ex"><b>Examples:</b> OUI 2.0, Rspack / module federation, microfrontend architecture, a lighter OSD.</p>
+      </div>
       <div class="tl" id="timeline"></div>
-      <p class="tl-note">OSD majors (dark) land on the same dates as the OpenSearch majors. Red bars = EOL runtime carried, with nowhere to land the breaking fix.</p>
+      <p class="tl-note">OSD majors (dark) land on the same dates as OpenSearch majors. Red bars = EOL runtime carried, with nowhere to land the breaking fix. Hover any marker.</p>
     </div>
   </section>
 
-  <!-- 3 ENGINE MAJOR = LUCENE -->
+  <!-- 2 WHAT NEEDS TO CHANGE: RELEASE PROCESS -->
   <section class="slide">
-    <h2><span class="n">02</span>The engine major is primarily Lucene</h2>
-    <div class="body cols">
+    <h2><span class="n">02</span>What needs to change: the release process</h2>
+    <p class="sub">OSD versions and ships on its own cadence. Two relationships get redefined; neither side blocks the other.</p>
+    <div class="body cols tall">
       <div class="panel">
-        <h3>What forces an OpenSearch major</h3>
+        <h3>Relationship with OpenSearch (engine)</h3>
         <ul>
-          <li><b>OS 2.0</b> → Lucene 9 <span class="tag">#2063</span> <span class="tag">#2480</span></li>
-          <li><b>OS 3.0</b> → Lucene 10 <span class="tag">#16935</span> <span class="tag">#16933</span></li>
-          <li>JDK baseline (11→17→21) rides along</li>
-          <li>A Lucene major changes the <b>on-disk segment/index format</b> — a breaking index-compatibility boundary (reindex/upgrade semantics).</li>
+          <li>OSD <b>declares</b> which engine versions each release supports (manifest semver range, <span class="tag">#13225</span>)</li>
+          <li>Independent cadence: OSD can ship a minor or patch with no engine release, and the engine can release without OSD</li>
+          <li>Dependency inversion: plugins never block OSD, OSD never blocks the engine (already true, made explicit)</li>
+          <li><b>Example:</b> OSD 4.x supports the OpenSearch 3.x range (tested), not a 1:1 number match</li>
         </ul>
       </div>
-      <div class="panel alert">
-        <h3>Relevance to OSD</h3>
+      <div class="panel">
+        <h3>Relationship with plugins</h3>
         <ul>
-          <li>OSD is a <b>browser app</b>. It has <b>no Lucene dependency</b>.</li>
-          <li>The thing that forces the engine major is <span class="em">irrelevant to OSD</span>.</li>
-          <li>Yet OSD's major is pinned to that boundary — and OSD cannot declare a major for its <i>own</i> reasons.</li>
-          <li><b>This is the arbitrariness the RFC targets.</b></li>
+          <li>Each plugin declares its supported OSD range in its manifest</li>
+          <li>A plugin never blocks an OSD release; an OSD release never force-rebumps every plugin</li>
+          <li>First-party bundled plugins ship with OSD; community / use-case bundles own their own line</li>
+          <li>Breaking runtime or build-tooling bumps (Node, React, the bundler) are called out in release notes so authors rebuild</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 4 SECURITY TOP CONCERN -->
+  <!-- 3 COMPATIBILITY & MIGRATION -->
   <section class="slide">
-    <h2><span class="n">03</span>Security is the top concern</h2>
-    <p class="sub">Coupling makes OSD hold known-vulnerable code it cannot patch on its own timeline.</p>
+    <h2><span class="n">03</span>Compatibility &amp; migration</h2>
+    <p class="sub">What compatibility we commit to, the work to support it, and how customers move.</p>
     <div class="body">
-      <div class="stats" style="margin-bottom:1.6em">
-        <div class="stat"><div class="big alert">~3 yrs</div><div class="cap">React 16 carried EOL (flagged 2023-01, #3275) until React 18 in the 3.x line</div></div>
-        <div class="stat"><div class="big alert">2+ yrs</div><div class="cap">Node 14→18 from proposal (2022-11, #2929) to delivery (2025-02)</div></div>
-        <div class="stat"><div class="big">~8 wk</div><div class="cap">Average gap between 3.x releases — a fix that needs a release waits up to ~2 months</div></div>
+      <div class="cols">
+        <div>
+          <h3 style="font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:.6em">Expected compatibility matrix (example)</h3>
+          <table class="matrix">
+            <thead><tr><th>OSD ＼ OpenSearch</th><th>3.3</th><th>3.4</th><th>3.5</th><th>4.0</th></tr></thead>
+            <tbody>
+              <tr><td>OSD 4.0</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="mute">–</td></tr>
+              <tr><td>OSD 4.1</td><td class="mute">–</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+            </tbody>
+          </table>
+          <p class="tl-note" style="margin-top:1em">Generated from the compatibility test, published to docs + the download page. Not a 1:1 number match.</p>
+        </div>
+        <div class="panel">
+          <h3>Work required to support it</h3>
+          <ul>
+            <li>A compatibility test suite run across every supported engine version</li>
+            <li>Matrix <b>generated from test results</b> in the release pipeline as a gate <span class="tag">#723 §7/§4</span></li>
+            <li>Manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, enforced at load <span class="tag">#13225</span></li>
+          </ul>
+        </div>
       </div>
+      <div class="panel good" style="margin-top:1.2em">
+        <h3>Migration options for customers — as tenets</h3>
+        <ul>
+          <li><b>Script:</b> provide an automated migration where config or saved-object state must change</li>
+          <li><b>SOP:</b> a documented operator runbook (upgrade order, verification, rollback)</li>
+          <li><b>Config:</b> compatible defaults, no silent breakage on upgrade</li>
+          <li><b>Guiding tenet:</b> every breaking change ships with a migration path and a clear notice; a customer never discovers it at upgrade time</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 WHAT CHANGES vs WHAT DOES NOT -->
+  <section class="slide">
+    <h2><span class="n">04</span>What changes vs what does not</h2>
+    <div class="body cols tall">
+      <div class="panel">
+        <h3>What changes</h3>
+        <ul>
+          <li>The shared version number goes away; OSD versions independently</li>
+          <li>An OSD major is declared for OSD's own reasons (UI, plugin-API, or runtime breaks)</li>
+          <li>Each release publishes a tested engine-compatibility matrix</li>
+          <li>OSD owns a compatibility test it did not maintain before</li>
+          <li>Security patches ship on OSD's cadence, not the engine's</li>
+        </ul>
+      </div>
+      <div class="panel good">
+        <h3>What does NOT change</h3>
+        <ul>
+          <li>Same project, same TSC governance, same docs site — <b>not a fork</b></li>
+          <li>The plugin API contract stays stable unless intentionally and announced</li>
+          <li>Customers still get tested, compatible OSD + engine combinations</li>
+          <li>OSD still never blocks the engine; the engine never blocks OSD</li>
+          <li>OpenSearch remains the primary, first-class data source</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 HOW -->
+  <section class="slide">
+    <h2><span class="n">05</span>How (the RFC carries the detail)</h2>
+    <p class="sub">Mechanics only. Implementation is deliberately scoped to the RFC, not today's decision.</p>
+    <div class="body">
       <ul>
-        <li><b>Patch cadence is the engine's, not ours.</b> OSD's security surface is dominated by the <b>npm / JavaScript dependency tree</b>, which produces advisories far more often than the JVM / Lucene stack. OSD specifically needs faster, independent patching.</li>
-        <li><b>The semver double-bind</b> <span class="tag">#4993</span>: AngularJS 1.x was EOL with live CVEs, fix = removal (breaks internal APIs). The next major (3.0) was ~18 months out, so OSD shipped the breaking removal inside a <b>minor (2.11)</b> to get the CVE fix out. Coupling forces a choice between holding a security fix and breaking semver.</li>
-        <li><b>Webpack v4</b> <span class="tag">#11080</span>: 5 years stale, still on insecure md4.</li>
-        <li><b>Routine CVE hygiene</b> <span class="tag">#3008</span>: done as "haphazard manual resolutions" because the coupled process is heavy.</li>
+        <li><b>Branching:</b> main plus per-release branches; a breaking change lands on the next OSD major instead of being forced into a minor <span class="tag">#723 Appendix A</span></li>
+        <li><b>Versioning:</b> manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range <span class="tag">#13225</span></li>
+        <li><b>Compatibility:</b> test automated in the release pipeline; matrix published to docs + download page <span class="tag">#723 §7/§4</span></li>
+        <li><b>Patch cadence:</b> automated, gated, so a security fix ships without the heavy major process</li>
+        <li><b>Distributions:</b> one lean standard download plus community-owned use-case bundles (e.g. observability)</li>
       </ul>
     </div>
   </section>
 
-  <!-- 5 EVIDENCE TABLE -->
+  <!-- 6 RISKS -->
   <section class="slide">
-    <h2><span class="n">04</span>The evidence, from our own backlog</h2>
-    <div class="body">
-      <table>
-        <thead><tr><th>Change OSD owns</th><th>Flagged</th><th>Landed</th><th>Carried</th><th>Why stuck</th></tr></thead>
-        <tbody>
-          <tr><td><b>React 16 → 18</b> <span class="mono">#3275/#11152</span></td><td class="mono">2023-01</td><td class="mono">3.x line '26</td><td class="mono em">~3 yrs</td><td>Breaking UI runtime; only crosses a major boundary</td></tr>
-          <tr><td><b>Node 14 → 18</b> <span class="mono">#2929/#8463</span></td><td class="mono">2022-11</td><td class="mono">2025-02</td><td class="mono em">2+ yrs</td><td>Breaking runtime; EOL raised while still shipping</td></tr>
-          <tr><td><b>Webpack 4 → Rspack</b> <span class="mono">#11080</span></td><td class="mono">—</td><td class="mono">3.x line</td><td class="mono">5 yr stale</td><td>Insecure md4; only in the modernization push</td></tr>
-          <tr><td><b>AngularJS removal</b> <span class="mono">#4993</span></td><td class="mono">2022</td><td class="mono">2.11 (minor)</td><td class="mono em">double-bind</td><td>CVE forced a breaking change into a <b>minor</b></td></tr>
-        </tbody>
-      </table>
-      <p class="tl-note" style="margin-top:1.4em">Pattern: OSD's reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK), yet share one version number.</p>
-    </div>
-  </section>
-
-  <!-- 6 INNOVATION SECOND -->
-  <section class="slide">
-    <h2><span class="n">05</span>Innovation, second</h2>
-    <p class="sub">The same coupling that blocks patches also gates capability.</p>
-    <div class="body cols">
-      <div class="panel"><h3>Gated today</h3><ul>
-        <li><b>Rspack</b> → rust-based bundler (replaced 5-yr-stale Webpack v4)</li>
-        <li><b>React 18</b> → concurrent rendering, modern plugin ecosystem</li>
-        <li><b>OUI 2.0</b> → the next user-facing UI step</li>
-      </ul></div>
-      <div class="panel"><h3>After decoupling</h3><ul>
-        <li>Patch faster <b>and</b> modernize on OSD's own schedule</li>
-        <li>Breaking runtime &amp; build-tooling bumps (Node, React, the bundler) planned &amp; announced</li>
-        <li>No more waiting for a Lucene-driven boundary to retire an EOL runtime</li>
-      </ul></div>
-    </div>
-  </section>
-
-  <!-- 7 WHAT CHANGES -->
-  <section class="slide">
-    <h2><span class="n">06</span>What changes</h2>
-    <div class="body">
-      <ul>
-        <li><b>Independent versioning.</b> OSD versions on its own cadence and <b>declares</b> which engine versions each release supports (manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, <span class="tag">#13225</span>).</li>
-        <li><b>Dependency inversion.</b> A dependency never blocks what depends on it. Plugins never block OSD; OSD continues not to block the engine (already true today, preserved).</li>
-        <li><b>Major = need + readiness, not a date.</b> Reserved for breaking changes OSD owns: plugin-API break, user-facing break (OUI 2.0), or a forced runtime/build-stack break.</li>
-        <li><b>Compatibility is test-driven.</b> A compatibility test across supported engine versions; the published matrix is generated from results, not hand-maintained <span class="tag">#723 §7/§4</span>.</li>
-        <li><b class="em">This is not a fork.</b> Same project, governance, and docs site. Only the shared version number goes away.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 8 RISKS -->
-  <section class="slide">
-    <h2><span class="n">07</span>Risks &amp; mitigations</h2>
+    <h2><span class="n">06</span>Risks &amp; mitigations</h2>
     <p class="sub">The part the TSC should weigh. Blast radius first.</p>
     <div class="body">
       <table>
         <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
         <tbody>
-          <tr><td>Seen as drifting into a separate project</td><td>Less a risk than a product direction: OSD is already becoming a general analytics UI across many data sources (OpenSearch is one). Decoupling supports that. Shared governance, docs site, community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.</td></tr>
+          <tr><td>Seen as drifting into a separate project</td><td>Less a risk than a product direction: OSD is already a general analytics UI across many data sources (OpenSearch is one). Shared governance, docs site, community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.</td></tr>
           <tr><td>"Separate cycle → goes dark / uncelebrated" (the MA &amp; clients fear)</td><td>Named release owner + automated cadence + release tenets, committed up front — cadence does not depend on heroics.</td></tr>
           <tr><td>Release-process churn</td><td>Automated patch cadence with gates; routine fixes leave the heavy major process.</td></tr>
-          <tr><td>Docs: one <span class="mono">latest</span> no longer spans both</td><td>Docs already in a separate <span class="mono">_dashboards</span> collection; distinct <span class="mono">opensearch_dashboards_version</span> already exists. Latest-OSD docs + "introduced in" labels; track under a meta task.</td></tr>
-          <tr><td>Marketing / release-note coordination</td><td>Each OSD release owns its notes; use-case bundles community-owned with their own bar.</td></tr>
+          <tr><td>Docs: one <span class="mono">latest</span> no longer spans both</td><td>Docs already in a separate <span class="mono">_dashboards</span> collection; distinct <span class="mono">opensearch_dashboards_version</span> already exists. Latest-OSD docs + "introduced in" labels; tracked under a meta task.</td></tr>
+          <tr><td>Compatibility confusion at upgrade</td><td>Published tested matrix + manifest range + a migration path and notice for every breaking change.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- 9 ECOSYSTEM -->
+  <!-- 7 Q&A -->
   <section class="slide">
-    <h2><span class="n">08</span>Product &amp; ecosystem</h2>
-    <div class="body cols">
-      <div class="panel"><h3>Easier</h3><ul>
-        <li><b>Users</b> read supported engine versions off the matrix instead of inferring from a shared number</li>
-        <li><b>Plugin authors</b> target a declared OSD range; breaking runtime/build-tooling bumps flagged in notes</li>
-        <li><b>Distributions</b> assemble against the matrix: lean download + community bundles</li>
-        <li><b>Roadmap</b>: retire EOL runtimes, OUI 2.0, weekly security patches — on OSD's schedule</li>
-      </ul></div>
-      <div class="panel"><h3>Harder / new cost</h3><ul>
-        <li>OSD now <b>owns a compatibility test + matrix</b> it did not maintain before</li>
-        <li>That is the deliberate price of the flexibility</li>
-      </ul></div>
-    </div>
-  </section>
-
-  <!-- 10 CLOSE -->
-  <section class="slide">
-    <div class="kick">The ask</div>
-    <h2 style="max-width:20ch">Align on the why and the what today</h2>
-    <div class="body">
-      <ul style="font-size:1.1rem">
-        <li>Agree the problem is real and security-led, and that decoupling is the right direction.</li>
-        <li>Then take the detailed threads <b>offline with the right folks</b> — docs, release process / build, community / marketing — and confirm owners there.</li>
-        <li>Keep this session focused; the RFC carries the how.</li>
-      </ul>
-      <details>
-        <summary>Appendix · Eric's framing &amp; Q&amp;A</summary>
-        <p><span class="q">Do nothing / just rev Core to 4.0 (8 vs 12 releases)?</span> A bigger coupled number does not help; the constraint is lockstep, not count. You still can't ship a weekly security patch or bump for your own break.</p>
-        <p><span class="q">Does every subcomponent cascade (Data Prepper, MA)?</span> No mandate; per-component decision. OSD is the clearest case. The MA failure mode is answered by a named owner + automated cadence + tenets.</p>
-        <p><span class="q">Marketing / release / docs?</span> Per-release notes; automated patch cadence; latest-OSD docs + "introduced in" labels under a meta task.</p>
-        <p><span class="q">Compatibility / upgrade paths?</span> Test-driven matrix (#723 §7/§4) + manifest ranges (#13225). Clearer, not murkier.</p>
-      </details>
+    <h2><span class="n">07</span>Q&amp;A</h2>
+    <p class="sub">The questions the room is most likely to ask.</p>
+    <div class="body qa">
+      <p><span class="q">Do nothing, or just rev Core to 4.0 (8 vs 12 releases)?</span> A bigger coupled number does not help; the constraint is lockstep, not the count. OSD still could not ship a weekly security patch or bump for its own breaking change.</p>
+      <p><span class="q">Does every subcomponent cascade (Data Prepper, Migration Assistant)?</span> No mandate; a per-component decision. OSD is the clearest case because its reasons to bump are unrelated to the engine's. The "goes dark" failure mode is answered by a named owner + automated cadence + tenets.</p>
+      <p><span class="q">How do users know what works with what?</span> A published, test-driven compatibility matrix (#723 §7/§4) plus manifest semver ranges (#13225). Clearer than inferring from a shared number.</p>
+      <p><span class="q">What about marketing, release notes, and docs?</span> Each OSD release owns its notes and announcement; docs start with latest-OSD + "introduced in" labels, tracked as a separate docs workstream, not a blocker.</p>
+      <p><span class="q">Is this a fork?</span> No. Same project, governance, and docs site. Only the shared version number goes away; OpenSearch stays the primary data source.</p>
     </div>
   </section>
 
 </div>
 
 <div class="pop" id="pop"></div>
-<div class="pagenum mono" id="pagenum">01 / 10</div>
+<div class="pagenum mono" id="pagenum">01 / 08</div>
 <div class="chrome"><div class="fill" id="fill"></div></div>
 <div class="dots" id="dots"></div>
 <div class="nav"><button id="prev">‹</button><button id="next">›</button></div>
@@ -337,43 +335,44 @@
     go(i+1);
   });
 
-  // ---- interactive timeline ----
-  // axis: 2021-01 .. 2027-01 = 72 months
-  var START=2021*12+0, SPAN=72;
-  function pos(y,m){ return ((y*12+(m-1))-START)/SPAN*100; }
-  var tl=document.getElementById('timeline');
-  var axis=document.createElement('div'); axis.className='axis'; tl.appendChild(axis);
-  for(var y=2021;y<=2027;y++){var e=document.createElement('div'); e.className='yr'; e.style.left=pos(y,1)+'%'; e.textContent=y; axis.appendChild(e);}
-  var markers=[
-    {y:2021,m:7,t:'OSD 1.0',major:true,d:'OSD 1.0.0 (2021-07-13). Fork launch, tied to OpenSearch 1.0.'},
-    {y:2022,m:5,t:'OSD 2.0',major:true,d:'OSD 2.0.0 (2022-05-26). Engine major driven by Lucene 9 / JDK — not an OSD reason.'},
-    {y:2025,m:5,t:'OSD 3.0',major:true,d:'OSD 3.0.0 (2025-05-01). Engine major driven by Lucene 10 / JDK 21 — not an OSD reason.'},
-    {y:2023,m:10,t:'Angular→2.11',major:false,d:'AngularJS removal (#4993): a breaking, security-driven removal forced into a MINOR (2.11) because the 3.0 major was ~18 months away.'}
-  ];
-  markers.forEach(function(mk){
-    var el=document.createElement('div'); el.className='mk'+(mk.major?' major':''); el.style.left=pos(mk.y,mk.m)+'%';
-    var lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=mk.t; el.appendChild(lbl);
-    el.addEventListener('mouseenter',function(ev){showPop(ev,mk.d)});
-    el.addEventListener('mouseleave',hidePop);
-    axis.appendChild(el);
-  });
-  var bars=[
-    {y1:2023,m1:1,y2:2026,m2:1,top:46,t:'React 16 EOL carried ~3 yrs (#3275)',d:'React 16.14 flagged EOL 2023-01 (#3275, still open), broke plugin authors on React 17+. React 18 only shipped in the 3.x line (#11080/#11152).'},
-    {y1:2022,m1:11,y2:2025,m2:2,top:80,t:'Node 14→18 took 2+ yrs (#2929)',d:'Node 14→18 proposed 2022-11 (#2929), delivered 2025-02. Node 18 EOL raised (#8463) while still shipping. Runtime bump = breaking = needs a major.'}
-  ];
-  bars.forEach(function(b){
-    var el=document.createElement('div'); el.className='bar'; el.style.left=pos(b.y1,b.m1)+'%';
-    el.style.width=(pos(b.y2,b.m2)-pos(b.y1,b.m1))+'%'; el.style.top=b.top+'px'; el.textContent=b.t;
-    el.addEventListener('mouseenter',function(ev){showPop(ev,b.d)});
-    el.addEventListener('mouseleave',hidePop);
-    tl.appendChild(el);
-  });
+  // ---- interactive timeline (guarded; only on the Why slide) ----
   var pop=document.getElementById('pop');
   function showPop(ev,txt){pop.textContent=txt; pop.classList.add('show');
     var x=ev.clientX+14, y=ev.clientY+14;
     if(x+330>window.innerWidth) x=window.innerWidth-336;
     pop.style.left=x+'px'; pop.style.top=y+'px';}
   function hidePop(){pop.classList.remove('show');}
+  var tl=document.getElementById('timeline');
+  if(tl){
+    var START=2021*12+0, SPAN=72;
+    var pos=function(y,m){ return ((y*12+(m-1))-START)/SPAN*100; };
+    var axis=document.createElement('div'); axis.className='axis'; tl.appendChild(axis);
+    for(var y=2021;y<=2027;y++){var e=document.createElement('div'); e.className='yr'; e.style.left=pos(y,1)+'%'; e.textContent=y; axis.appendChild(e);}
+    var markers=[
+      {y:2021,m:7,t:'OSD 1.0',major:true,d:'OSD 1.0.0 (2021-07-13). Fork launch, tied to OpenSearch 1.0.'},
+      {y:2022,m:5,t:'OSD 2.0',major:true,d:'OSD 2.0.0 (2022-05-26). Engine major driven by Lucene 9 / JDK — not an OSD reason.'},
+      {y:2025,m:5,t:'OSD 3.0',major:true,d:'OSD 3.0.0 (2025-05-01). Engine major driven by Lucene 10 / JDK 21 — not an OSD reason.'},
+      {y:2023,m:10,t:'Angular→2.11',major:false,d:'AngularJS removal (#4993): a breaking, security-driven removal forced into a MINOR (2.11) because the 3.0 major was ~18 months away.'}
+    ];
+    markers.forEach(function(mk){
+      var el=document.createElement('div'); el.className='mk'+(mk.major?' major':''); el.style.left=pos(mk.y,mk.m)+'%';
+      var lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=mk.t; el.appendChild(lbl);
+      el.addEventListener('mouseenter',function(ev){showPop(ev,mk.d)});
+      el.addEventListener('mouseleave',hidePop);
+      axis.appendChild(el);
+    });
+    var bars=[
+      {y1:2023,m1:1,y2:2026,m2:1,top:46,t:'React 16 EOL carried ~3 yrs (#3275)',d:'React 16.14 flagged EOL 2023-01 (#3275, still open), broke plugin authors on React 17+. React 18 only shipped in the 3.x line (#11080/#11152).'},
+      {y1:2022,m1:11,y2:2025,m2:2,top:78,t:'Node 14→18 took 2+ yrs (#2929)',d:'Node 14→18 proposed 2022-11 (#2929), delivered 2025-02. Node 18 EOL raised (#8463) while still shipping. Runtime bump = breaking = needs a major.'}
+    ];
+    bars.forEach(function(b){
+      var el=document.createElement('div'); el.className='bar'; el.style.left=pos(b.y1,b.m1)+'%';
+      el.style.width=(pos(b.y2,b.m2)-pos(b.y1,b.m1))+'%'; el.style.top=b.top+'px'; el.textContent=b.t;
+      el.addEventListener('mouseenter',function(ev){showPop(ev,b.d)});
+      el.addEventListener('mouseleave',hidePop);
+      tl.appendChild(el);
+    });
+  }
 
   go(0);
 })();
