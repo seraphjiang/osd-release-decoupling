@@ -1,124 +1,74 @@
-# Decoupling the OpenSearch Dashboards Release from the Engine
-### TSC briefing, December 10, 2026 (15 to 20 minutes, why / what / so-what)
-Presenters: Huan Jiang, Peter Zhu. The how lives in RFC #723; this session is the why and the so-what.
+# OSD Release Decoupling — TSC speaker notes
+### December 11, 2026, 15 to 20 minutes. Why / what / so-what. The how lives in RFC #723.
+Deck: https://seraphjiang.github.io/osd-release-decoupling/ · Presenters: Huan Jiang, Peter Zhu
 
 ---
 
-## 1. Why now (drivers and problem statement) ~5 min
+## Slide 0 — Title (~30s)
+Set the frame: today is the why, the what, and the so-what. Implementation detail stays in the RFC. Scope is the release version number only; this is not a fork.
 
-**The coupling is structural, not chosen.** Every OSD release carries the identical version number as the engine, one for one:
+## Slide 1 — Why: what the RFC calls out (~4 min)
+OSD shares one version number with the engine, so it cannot bump for its own reasons. The RFC calls out three classes of change OSD owns that today have nowhere to land except the engine's major boundary. Lead with security.
 
-| OSD major | Date | Engine | What actually forced the major |
-|---|---|---|---|
-| 1.0.0 | 2021-07-13 | OpenSearch 1.0 | Fork from Kibana 7.10 / project launch |
-| 2.0.0 | 2022-05-26 | OpenSearch 2.0 | Engine: Lucene 9, JDK baseline |
-| 3.0.0 | 2025-05-01 | OpenSearch 3.0 | Engine: Lucene 10, JDK 21 |
+1. **Forced breaking changes from the runtime and upstream.** Node.js, React, and CVE-driven upgrades are breaking, so taking the fix needs a major. Evidence: React 16 carried EOL ~3 years (#3275), Node 14 to 18 took 2+ years (#2929), and an AngularJS CVE forced a breaking removal into a minor (2.11, #4993) because the next major was ~18 months out. This is the security cost of coupling.
+2. **OSD-owned user-facing features.** Workspace, Homepage v2, new visualizations, Explorer as the default. These are OSD product decisions, unrelated to an engine release.
+3. **Future roadmap and framework upgrades.** OUI 2.0, Rspack / module federation, microfrontend, a lighter OSD. These should land when ready, not when the engine cuts a major.
 
-Every OSD major to date was triggered by an **engine** reason (Lucene, JDK). None was triggered by a reason OSD owns (its runtime, its UI framework, its plugin API). OSD inherits the engine's major boundary whether or not it has a reason of its own, and it cannot declare one when it does.
+The timeline shows OSD majors landing on the engine's dates, and the red bars are how long EOL runtimes sat with nowhere to land the fix.
 
-**The engine major is primarily Lucene.** OS 2.0 was driven by Lucene 9 (#2063, #2480) and OS 3.0 by Lucene 10 (#16935, #16933), with the JDK baseline bump (11 → 17 → 21) riding along. A Lucene major changes the on-disk segment/index format, a breaking index-compatibility boundary. That driver has **zero relevance to OSD**: it is a browser app with no Lucene dependency. Coupling OSD's major to a Lucene-driven boundary is the arbitrariness at the heart of this RFC.
+## Slide 2 — What needs to change: the release process (~3 min)
+OSD versions and ships on its own cadence. Two relationships get redefined, and neither side blocks the other.
+- **With OpenSearch (engine):** OSD declares the engine versions each release supports (manifest semver range, #13225). Independent cadence: OSD can ship a minor or patch with no engine release, and the engine can release without OSD. Dependency inversion, already true, made explicit. Example: OSD 4.x supports the OpenSearch 3.x range, not a 1:1 number match.
+- **With plugins:** each plugin declares its supported OSD range. A plugin never blocks an OSD release, and an OSD release never force-rebumps every plugin. First-party bundled plugins ship with OSD; community and use-case bundles own their own line. Breaking runtime or build-tooling bumps are called out in release notes so authors rebuild.
 
-**What that costs us. Security is the top concern; innovation is second.**
+## Slide 3 — Compatibility and migration (~3 min)
+- **Compatibility matrix (example on slide):** generated from the compatibility test, published to docs and the download page. Numbers on the slide are illustrative; use the real committed range.
+- **Work required:** a compatibility test suite across every supported engine version; the matrix generated from those results in the release pipeline as a gate (#723 §7/§4); the manifest semver range enforced at load (#13225).
+- **Migration options for customers, framed as tenets:** a script where config or saved-object state must change; an operator SOP (upgrade order, verification, rollback); config-compatible defaults with no silent breakage. Guiding tenet: every breaking change ships with a migration path and a clear notice, so a customer never discovers it at upgrade time.
 
-**Security (top concern):** coupling makes OSD hold known-vulnerable code it cannot patch on its own timeline.
+## Slide 4 — What changes vs what does not (~2 min)
+Changes: the shared version number goes away; an OSD major is declared for OSD's own reasons; each release publishes a tested matrix; OSD owns a compatibility test it did not before; security patches ship on OSD's cadence.
+Does not change: same project, same TSC governance, same docs site (not a fork); the plugin API contract stays stable unless intentionally and announced; customers still get tested, compatible combinations; OSD still never blocks the engine and vice versa; OpenSearch stays the primary, first-class data source.
 
-- **Patch cadence is the engine's, not ours.** The 3.x line releases every **~8 weeks on average** (56 to 68 days measured across 3.4 to 3.10). A security fix that needs a release waits up to ~2 months for the train, or pays the cost of an out-of-band coupled patch. OSD's security surface is dominated by the npm / JavaScript dependency tree, which produces advisories far more frequently than the JVM / Lucene stack behind the engine, so OSD specifically needs faster, independent patching than the shared cadence provides.
-- **EOL runtimes carried for years.** React 16.14 flagged EOL on 2023-01-13 (#3275, still open), only upgraded to 18 in the 3.x line (#11080/#11152, Dec 2025 to Jan 2026): ~3 years on an EOL UI runtime. Node 14 to 18 took from 2022-11 to 2025-02 (#2929); Node 18 EOL was raised while still shipping (#8463). Webpack v4 is 5 years stale on insecure md4 (#11080). Each is a breaking bump that can only cross a major boundary owned by the engine.
-- **The semver double-bind** (#4993): AngularJS 1.x was EOL with live CVEs and no fix except removal, and the removal breaks some internal APIs. The next major (3.0) was ~18 months out, so OSD could not wait and shipped the breaking removal inside a **minor** (2.11) to get the CVE fix out by end of 2023. Coupling forces a choice between holding a security fix and breaking semver.
-- **Routine CVE hygiene is expensive** (#3008): fixes done as "haphazard manual resolutions" because the heavier engine-coupled process makes routine patching costly.
+## Slide 5 — How (~1 to 2 min, RFC-scoped)
+Mechanics only; implementation is the RFC's job. Branching: main plus per-release branches, so a breaking change lands on the next OSD major instead of a minor (#723 Appendix A). Versioning: manifest semver range (#13225). Compatibility: test automated in the pipeline, matrix published (#723 §7/§4). Patch cadence: automated and gated so a security fix ships without the heavy major process. Distributions: one lean standard download plus community-owned use-case bundles.
 
-**Innovation (second):** the same coupling that blocks patches also gates capability. Rspack (the rust-based bundler OSD moved to, replacing the 5-year-stale Webpack v4), React 18 (concurrent rendering, modern plugin ecosystem), and OUI 2.0 (the next user-facing UI step) are all modernization OSD wants to drive, but each is a breaking change pinned to the engine's Lucene-driven major boundary. Decoupling lets OSD both patch faster and modernize on its own schedule.
+## Slide 6 — Risks and mitigations (~3 min, the part the TSC should weigh)
+- Seen as drifting into a separate project: less a risk than a product direction; OSD is already a general analytics UI across many data sources. Shared governance, docs site, and community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.
+- "Separate cycle goes dark / uncelebrated" (the MA and clients fear): named release owner plus automated cadence plus release tenets, committed up front, so cadence does not depend on heroics.
+- Release-process churn: automated patch cadence with gates; routine fixes leave the heavy major process.
+- Docs: one `latest` no longer spans both; a separate `_dashboards` collection and a distinct `opensearch_dashboards_version` already exist, so start with latest-OSD docs plus "introduced in" labels under a meta task.
+- Compatibility confusion at upgrade: published tested matrix plus manifest range plus a migration path and notice for every breaking change.
 
-**The one-line why:** security first. OSD cannot ship a security fix or retire an EOL runtime on its own timeline, because its reasons to bump (Node, React, OUI, the bundler, plugin API) are unrelated to the engine's (Lucene, JDK) yet share one version number. Decoupling fixes the security cadence first, and unlocks modernization second.
-
----
-
-## 2. What changes ~3 min (one slide)
-
-- OSD versions independently, on its own cadence, and **declares** which engine versions each release supports (manifest `opensearchDashboardsVersion` as a real semver range, #13225).
-- **Dependency inversion as the rule:** a dependency never blocks the thing that depends on it. Plugins never block OSD, and OSD continues not to block the engine (already true today, preserved here).
-- An OSD **major** is reserved for breaking changes OSD owns (plugin-API break, user-facing break like OUI 2.0, or a forced runtime/build-tooling break: Node, React, the bundler). Driven by need and readiness, **not a fixed date**.
-- Compatibility is **test-driven**: a compatibility test across supported engine versions, and the published matrix is generated from those results (RFC #723 §7, §4). It is not hand-maintained.
-- **This is not a fork.** Same project, same governance, same docs site. Only the version number stops being shared.
-
----
-
-## 3. So-what: risks and mitigations ~5 min (the part Eric cares most about)
-
-| Risk | Mitigation |
-|---|---|
-| OSD is seen as drifting into a separate project | Reframe: this is less a risk than a product direction. OSD is already becoming a general analytics UI across many data sources, with OpenSearch one of them; decoupling supports that direction. Shared governance, docs site, and community meeting remain, and the compatibility matrix keeps the engine relationship explicit. A future rebrand is an open question to raise, not a loss to avoid. |
-| "Separate cycle = goes dark / uncelebrated" (the MA / clients fear) | Commit a named release owner + automated cadence + release tenets up front, so cadence does not depend on heroics. |
-| Release process churn | Automated patch cadence with gates; routine fixes stop inheriting the engine's heavy major process. |
-| Docs: one `latest` no longer spans both | Docs already live in a separate `_dashboards` collection and `_config.yml` already carries a distinct `opensearch_dashboards_version`. Start with latest-OSD docs + "introduced in" labels; track the fuller workstream under a meta task; don't block the RFC. |
-| Marketing / release-note coordination | Each OSD release owns its notes and announcement; use-case bundles (e.g. observability) are community-owned with their own release bar. |
-| Maintainer / cadence friction | OSD already operates with limited engine overlap; the RFC formalizes what is already true rather than creating a new seam. |
+## Slide 7 — Q&A
+- **Do nothing, or just rev Core to 4.0 (8 vs 12 releases)?** A bigger coupled number does not help; the constraint is lockstep, not count. OSD still could not ship a weekly security patch or bump for its own break.
+- **Does every subcomponent cascade (Data Prepper, Migration Assistant)?** No mandate; per-component decision. OSD is the clearest case. The "goes dark" fear is answered by a named owner, automated cadence, and tenets.
+- **How do users know what works with what?** Published, test-driven compatibility matrix (#723 §7/§4) plus manifest semver ranges (#13225).
+- **Marketing, release notes, docs?** Each OSD release owns its notes; docs start with latest-OSD plus "introduced in" labels as a separate workstream, not a blocker.
+- **Is this a fork?** No. Same project, governance, docs site. Only the shared version number goes away; OpenSearch stays the primary data source.
 
 ---
 
-## 4. Product and ecosystem ramifications ~2 min
+## Appendix A: Eric's original framing (verbatim, Dec 2 email)
 
-- **Users:** upgrade paths get clearer, not murkier. The published compatibility matrix tells them exactly which engine versions an OSD release supports; they stop inferring it from a shared number.
-- **Plugin authors:** they target a declared OSD version range. Dev-facing bumps (Node, React, OUI, `@osd/optimizer`) are called out as breaking in release notes so rebuilds are predictable instead of surprising.
-- **Managed / self-hosted distributions:** assemble against the matrix; lean standard download plus community-owned use-case bundles.
-- **Roadmap:** OSD can finally retire EOL runtimes and land UI modernization on its own schedule, and ship security patches weekly, without waiting for an engine major.
-
----
-
-## 5. Close
-
-Align the room on the **why** and the **what** today. Then take the detailed threads offline with the right folks (docs, release process/build, community/marketing) and confirm owners there, so this session stays focused and the RFC is not blocked on implementation detail.
-
----
-
-## Appendix A: Eric's original framing (verbatim, from the Dec 2 email)
-
-> **Drivers & Problem Statement** - Focus on why this change is needed now rather than how it will be built.
-> - What pain point, bottleneck, or strategic shift in the OpenSearch ecosystem makes this urgent?
-> - What happens if the project does nothing or stays on the current path? Especially, what if we just rev OpenSearch Core to 4.0 next year and you still have 8 instead of 12 releases?
-> - Which contributor groups, maintainers, or downstream users feel this problem most acutely?
+> **Drivers & Problem Statement** - why this change is needed now rather than how it will be built.
+> - What pain point, bottleneck, or strategic shift makes this urgent?
+> - What happens if the project does nothing, or just revs OpenSearch Core to 4.0 next year and still has 8 instead of 12 releases?
+> - Which contributor groups, maintainers, or downstream users feel this most acutely?
 >
-> **Project Risks & Mitigations** - Surface governance, community, and operational exposure early so the TSC can judge whether the blast radius is manageable. This is probably what I care about more.
-> - What does this mean for our marketing efforts? What does this mean for release processes? What about how we manage our docs?
-> - Where could this create friction across maintainers, working groups, release cadence, or contributor norms? I already feel like OSD is kind of its own project anyway with less overlap with the rest of OpenSearch.
-> - Does this mean then that every sub component of OpenSearch moves to its own release cycles? Data Prepper? Migration Assistant (which already does).. My experience with MA and the various language clients is that being on their own release cycle means they either do NOT release, or that their releases aren't celebrated.
+> **Project Risks & Mitigations** - governance, community, and operational exposure (what I care about more).
+> - What does this mean for marketing, release processes, and docs?
+> - Where could this create friction across maintainers, working groups, cadence, or contributor norms? OSD already feels like its own project with less overlap with the rest of OpenSearch.
+> - Does every sub component move to its own cycle? Data Prepper? Migration Assistant? My experience is that being on their own cycle means they either do not release, or their releases are not celebrated.
 >
-> **Product & Ecosystem Ramifications** - Evaluate how the proposal shapes OpenSearch from a user, API, and distribution standpoint, without diving into code or architecture.
+> **Product & Ecosystem Ramifications** - user, API, and distribution standpoint, without code or architecture.
 > - How does this change user workflows, defaults, compatibility expectations, or upgrade paths?
 > - What shifts for plugin authors, client/SDK consumers, or managed/self-hosted distributions?
 > - What becomes easier or harder on the product roadmap once this lands?
 
----
-
-## Appendix B: Q&A, each of Eric's questions answered
-
-**Q: What pain makes this urgent?**
-OSD cannot ship a breaking change on its own timeline. Concrete: Node 14→18 took 2+ years (#2929), React 16 has sat EOL since 2023 and only upgraded in the 3.x line (#3275, #11080), Webpack v4 is 5 years stale on insecure md4 (#11080). All blocked on an engine-owned major boundary.
-
-**Q: What if we do nothing, or just rev Core to 4.0 next year (8 vs 12 releases)?**
-A bigger coupled number does not help. The constraint is lockstep, not the count. Reving Core to 4.0 still would not let OSD ship a weekly security patch or bump for its own React/Node break. More releases on a shared number is more of the same coupling, not relief.
-
-**Q: Who feels it most acutely?**
-Plugin authors (React/Node conflicts, #3275), security-sensitive and managed/self-hosted operators carrying EOL runtimes, and OSD maintainers doing "haphazard" manual CVE resolutions (#3008) because routine patching is expensive under the heavy process.
-
-**Q: Marketing, release process, docs?**
-Marketing: each OSD release owns its notes and announcement; use-case bundles are community-owned. Release process: automated patch cadence with gates, routine fixes leave the heavy major process. Docs: a separate `_dashboards` collection and a distinct `opensearch_dashboards_version` already exist; start with latest-OSD docs + "introduced in" labels, track the rest under a meta task, don't block the RFC.
-
-**Q: Where could this create friction (OSD already feels like its own project)?**
-That perception is exactly why formalizing is low-risk: we are writing down a separation that largely already exists, while keeping shared governance, docs site, and community meeting. The compatibility matrix keeps the engine relationship explicit so "its own project" does not become "a fork."
-
-**Q: Does every subcomponent cascade (Data Prepper, MA)?**
-No mandate. This is a per-component decision; OSD is the clearest case because its reasons to bump are wholly unrelated to the engine's. The MA / language-client failure mode (separate cycle -> doesn't release / uncelebrated) is a real risk, and the mitigation is explicit: a named owner, an automated cadence, and release tenets, committed before we decouple, not left to chance.
-
-**Q: User workflows, defaults, compatibility, upgrade paths?**
-Clearer, not murkier. Users read supported engine versions off the published matrix instead of inferring from a shared number. Defaults and upgrade paths are unchanged except that OSD can also ship patches between engine releases.
-
-**Q: Plugin authors, client/SDK consumers, distributions?**
-Plugin authors target a declared OSD version range (#13225) and get breaking runtime and build-tooling bumps (Node, React, the bundler) flagged in release notes. Distributions assemble against the matrix: lean standard download plus community-owned bundles.
-
-**Q: What gets easier or harder on the roadmap?**
-Easier: retiring EOL runtimes, UI modernization (OUI 2.0), and weekly security patches, all on OSD's own schedule. Harder: OSD now owns a compatibility test and matrix it did not maintain before, which is the deliberate cost of the flexibility.
-
----
-
-*Data sourced from this OSD checkout (git tags, GitHub releases) and issues #2929, #8463, #3275, #11080, #11152, #1560, #4993, #3008 on 2026-12-03. RFC: #723. Manifest range: #13225. Version numbers for OUI 2.0 etc. are illustrative.*
+## Appendix B: Data and references
+- Release history and issue dates pulled from the OSD repo (git tags, GitHub releases) and issues #2929, #8463, #3275, #11080, #11152, #1560, #4993, #3008 on 2026-12-03.
+- Engine-major driver verified from opensearch-project/OpenSearch: Lucene 9 → OS 2.0 (#2063, #2480), Lucene 10 → OS 3.0 (#16935, #16933).
+- Build tooling confirmed as Rspack (@rspack/core 2.0.8, osd-optimizer/src/worker/rspack.config.ts), not Webpack 5.
+- RFC: https://github.com/opensearch-project/.github/issues/723 · 2027 schedule #752 · manifest range #13225.
+- Compatibility matrix version numbers on slide 3 are illustrative placeholders.
