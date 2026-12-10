@@ -89,6 +89,9 @@
   tr:hover td{background:var(--panel)}
   .matrix td, .matrix th{text-align:center; font-family:var(--mono)}
   .matrix td:first-child, .matrix th:first-child{text-align:left}
+  .matrix .full{color:var(--ok); font-weight:700}
+  .matrix .part{color:oklch(0.62 0.14 70); font-weight:700}
+  .matrix .no{color:var(--mute)}
   .tl{position:relative; margin-top:1.2em; padding:2.4em 0 1em}
   .axis{position:relative; height:2px; background:var(--hair)}
   .yr{position:absolute; top:-1.8em; transform:translateX(-50%); font-family:var(--mono);
@@ -225,20 +228,22 @@
     <div class="body">
       <div class="cols">
         <div>
-          <h3 style="font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:.6em">Expected compatibility matrix (example)</h3>
+          <h3 style="font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:.6em">Compatibility is per feature, not just per version (example)</h3>
           <table class="matrix">
-            <thead><tr><th>OSD ＼ OpenSearch</th><th>3.3</th><th>3.4</th><th>3.5</th><th>4.0</th></tr></thead>
+            <thead><tr><th>OSD 3.13 feature ＼ OpenSearch</th><th>1.x</th><th>2.x</th><th>3.x</th><th>4.1</th></tr></thead>
             <tbody>
-              <tr><td>OSD 4.0</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="mute">–</td></tr>
-              <tr><td>OSD 4.1</td><td class="mute">–</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+              <tr><td>Explorer</td><td class="no">Not</td><td class="part">Partial</td><td class="full">Full</td><td class="full">Full</td></tr>
+              <tr><td>Workspace</td><td class="no">Not</td><td class="part">Partial</td><td class="full">Full</td><td class="full">Full</td></tr>
+              <tr><td>Visualizations</td><td class="part">Partial</td><td class="full">Full</td><td class="full">Full</td><td class="full">Full</td></tr>
+              <tr><td>Discover (classic)</td><td class="full">Full</td><td class="full">Full</td><td class="full">Full</td><td class="full">Full</td></tr>
             </tbody>
           </table>
-          <p class="tl-note" style="margin-top:1em">Generated from the compatibility test, published to docs + the download page. Not a 1:1 number match.</p>
+          <p class="tl-note" style="margin-top:1em">Generated from the compatibility test. Each release publishes which features are Full / Partial / Not per engine version, in the docs and on the download page. Versions and marks here are illustrative.</p>
         </div>
         <div class="panel">
           <h3>Work required to support it</h3>
           <ul>
-            <li>A compatibility test suite run across every supported engine version</li>
+            <li>A compatibility test suite run across every supported engine version and core feature</li>
             <li>Matrix <b>generated from test results</b> in the release pipeline as a gate <span class="tag">#723 §7/§4</span></li>
             <li>Manifest <span class="mono">opensearchDashboardsVersion</span> as a real semver range, enforced at load <span class="tag">#13225</span></li>
           </ul>
