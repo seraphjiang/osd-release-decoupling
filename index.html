@@ -119,6 +119,10 @@
   .pagenum{position:fixed; top:16px; right:20px; font-family:var(--mono); font-size:.72rem; color:var(--mute); z-index:31}
   .hint{position:fixed; bottom:14px; left:18px; font-family:var(--mono); font-size:.68rem; color:var(--mute); z-index:31}
   .q{font-weight:700}
+  .callout{border-left:4px solid var(--accent); background:var(--panel); padding:.7em 1em;
+     border-radius:0 6px 6px 0; font-size:.95rem; margin-bottom:1.1em}
+  .callout cite{display:block; color:var(--mute); font-size:.8rem; margin-top:.35em; font-style:normal}
+  .callout.alert{border-left-color:var(--alert)}
   .qa p{max-width:92ch; margin-bottom:.7em; font-size:.98rem}
 </style>
 </head>
@@ -140,16 +144,16 @@
   <!-- 1 WHY -->
   <section class="slide">
     <h2><span class="n">01</span>Why: what the RFC calls out</h2>
-    <p class="sub">Three classes of change OSD owns that today have nowhere to land except the engine's major boundary. The version number is shared with the engine, so OSD cannot bump for its own reasons.</p>
+    <p class="sub">Three kinds of change OSD owns. Today they can only ship at the engine's major boundary, because OSD shares the engine's version number.</p>
     <div class="body">
       <div class="cat">
-        <h4>1. Forced breaking changes from the runtime and upstream</h4>
+        <h4>1. Breaking changes from our runtime and dependencies</h4>
         <p>Node.js, React, and CVE-driven upgrades are breaking changes; to take the fix, OSD must bump a major. Security sits here.</p>
         <p class="ex"><b>Examples:</b> React 16&rarr;18 carried EOL <span class="em">~3 yrs</span> <span class="tag">#3275</span>; Node 14&rarr;18 took <span class="em">2+ yrs</span> <span class="tag">#2929</span>; an AngularJS CVE forced a breaking removal into a <b>minor (2.11)</b> because the next major was ~18 months away <span class="tag">#4993</span>.</p>
       </div>
       <div class="cat">
         <h4>2. OSD-owned user-facing features</h4>
-        <p>Large UX changes OSD decides on its own cadence, independent of any engine release.</p>
+        <p>Big UX changes OSD decides on its own, unrelated to any engine release.</p>
         <p class="ex"><b>Examples:</b> Workspace, Homepage v2, new visualizations, Explorer as the default experience.</p>
       </div>
       <div class="cat">
@@ -158,13 +162,39 @@
         <p class="ex"><b>Examples:</b> OUI 2.0, Rspack / module federation, microfrontend architecture, a lighter OSD.</p>
       </div>
       <div class="tl" id="timeline"></div>
-      <p class="tl-note">OSD majors (dark) land on the same dates as OpenSearch majors. Red bars = EOL runtime carried, with nowhere to land the breaking fix. Hover any marker.</p>
+      <p class="tl-note">OSD majors (dark) land on the same dates as OpenSearch majors. Red bars show how long OSD ran an end-of-life runtime it could not replace without a major. Hover any marker.</p>
+    </div>
+  </section>
+
+  <!-- 1b WHY: VOICES -->
+  <section class="slide">
+    <h2><span class="n">02</span>Why, in their words</h2>
+    <p class="sub">The same problem from two sides: users get stuck on unpatched versions, and maintainers carry a recurring maintainability tax from keeping OSD and the engine in lockstep.</p>
+    <div class="body cols tall">
+      <div class="panel">
+        <h3>Community (external operators)</h3>
+        <ul>
+          <li>"We're stuck on OpenSearch 2.7 and OSD 2.7. The image has several critical vulnerabilities, and even if we upgraded, within a month there'd be new critical CVEs." <span class="tag">#6043</span></li>
+          <li>"OSD 2.18 is not compatible with OS 2.15. What is the impact if we remove the compatibility check?" <span class="tag">#9025</span></li>
+          <li>"High CVE (libxml2) in the shipped 2.19.0 image. Is there a way to fix it soon?" <span class="tag">#9453</span></li>
+        </ul>
+        <div class="callout alert">Can't get a fix without a full-stack bump, and sometimes can't bump at all.</div>
+      </div>
+      <div class="panel">
+        <h3>Maintainers (maintainability)</h3>
+        <ul>
+          <li>"About every two months we cut a new minor. There is no patch release for currently maintained minor versions." <span class="tag">ananzh #3493</span></li>
+          <li>"Plugins tightly couple their versions with OpenSearch / OSD, which challenges maintaining and upgrading them independently." <span class="tag">Tao Liu #5877</span></li>
+          <li>Filed "[RFC] Decoupling the rigid dependency." <span class="tag">AMoo-Miki #3095</span></li>
+        </ul>
+        <div class="callout">Maintainers first proposed this in 2022 (#1099). Lockstep is a recurring maintainability tax: plugins re-release with no code change, security fixes have nowhere to ship between minors, and end-of-life runtimes stay for years.</div>
+      </div>
     </div>
   </section>
 
   <!-- 2 WHAT NEEDS TO CHANGE: RELEASE PROCESS -->
   <section class="slide">
-    <h2><span class="n">02</span>What needs to change: the release process</h2>
+    <h2><span class="n">03</span>What needs to change: the release process</h2>
     <p class="sub">OSD versions and ships on its own cadence. Two relationships get redefined; neither side blocks the other.</p>
     <div class="body cols tall">
       <div class="panel">
@@ -172,7 +202,7 @@
         <ul>
           <li>OSD <b>declares</b> which engine versions each release supports (manifest semver range, <span class="tag">#13225</span>)</li>
           <li>Independent cadence: OSD can ship a minor or patch with no engine release, and the engine can release without OSD</li>
-          <li>Dependency inversion: plugins never block OSD, OSD never blocks the engine (already true, made explicit)</li>
+          <li><b>Dependency inversion:</b> plugins do not block OSD, and OSD does not block the engine (already true today)</li>
           <li><b>Example:</b> OSD 4.x supports the OpenSearch 3.x range (tested), not a 1:1 number match</li>
         </ul>
       </div>
@@ -190,7 +220,7 @@
 
   <!-- 3 COMPATIBILITY & MIGRATION -->
   <section class="slide">
-    <h2><span class="n">03</span>Compatibility &amp; migration</h2>
+    <h2><span class="n">04</span>Compatibility &amp; migration</h2>
     <p class="sub">What compatibility we commit to, the work to support it, and how customers move.</p>
     <div class="body">
       <div class="cols">
@@ -215,7 +245,7 @@
         </div>
       </div>
       <div class="panel good" style="margin-top:1.2em">
-        <h3>Migration options for customers, as tenets</h3>
+        <h3>Migration options for customers (our commitments)</h3>
         <ul>
           <li><b>Script:</b> provide an automated migration where config or saved-object state must change</li>
           <li><b>SOP:</b> a documented operator runbook (upgrade order, verification, rollback)</li>
@@ -228,7 +258,7 @@
 
   <!-- 4 WHAT CHANGES vs WHAT DOES NOT -->
   <section class="slide">
-    <h2><span class="n">04</span>What changes vs what does not</h2>
+    <h2><span class="n">05</span>What changes vs what does not</h2>
     <div class="body cols tall">
       <div class="panel">
         <h3>What changes</h3>
@@ -244,10 +274,10 @@
         <h3>What does NOT change</h3>
         <ul>
           <li>Same project, same TSC governance, same docs site, <b>not a fork</b></li>
-          <li>The plugin API contract stays stable unless intentionally and announced</li>
+          <li>The plugin API contract stays stable unless we change it on purpose and announce it</li>
           <li>Customers still get tested, compatible OSD + engine combinations</li>
           <li>OSD still never blocks the engine; the engine never blocks OSD</li>
-          <li>OpenSearch remains the primary, first-class data source</li>
+          <li>OpenSearch remains the primary data source</li>
         </ul>
       </div>
     </div>
@@ -255,8 +285,8 @@
 
   <!-- 5 HOW -->
   <section class="slide">
-    <h2><span class="n">05</span>How (the RFC carries the detail)</h2>
-    <p class="sub">Mechanics only. Implementation is deliberately scoped to the RFC, not today's decision.</p>
+    <h2><span class="n">06</span>How (the RFC carries the detail)</h2>
+    <p class="sub">Mechanics only. The implementation is in the RFC, not today's decision.</p>
     <div class="body">
       <ul>
         <li><b>Branching:</b> main plus per-release branches; a breaking change lands on the next OSD major instead of being forced into a minor <span class="tag">#723 Appendix A</span></li>
@@ -270,14 +300,14 @@
 
   <!-- 6 RISKS -->
   <section class="slide">
-    <h2><span class="n">06</span>Risks &amp; mitigations</h2>
-    <p class="sub">The part the TSC should weigh. Blast radius first.</p>
+    <h2><span class="n">07</span>Risks &amp; mitigations</h2>
+    <p class="sub">The risks worth weighing, blast radius first.</p>
     <div class="body">
       <table>
         <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
         <tbody>
           <tr><td>Seen as drifting into a separate project</td><td>Less a risk than a product direction: OSD is already a general analytics UI across many data sources (OpenSearch is one). Shared governance, docs site, community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.</td></tr>
-          <tr><td>"Separate cycle → goes dark / uncelebrated" (the MA &amp; clients fear)</td><td>Named release owner + automated cadence + release tenets, committed up front, so cadence does not depend on heroics.</td></tr>
+          <tr><td>On its own cycle, OSD could release less often or on an irregular schedule (Eric's concern, citing Migration Assistant and the language clients)</td><td>Commit a named release owner and an automated release cadence up front, so releases ship on a set schedule, not when someone happens to have time.</td></tr>
           <tr><td>Release-process churn</td><td>Automated patch cadence with gates; routine fixes leave the heavy major process.</td></tr>
           <tr><td>Docs: one <span class="mono">latest</span> no longer spans both</td><td>Docs already in a separate <span class="mono">_dashboards</span> collection; distinct <span class="mono">opensearch_dashboards_version</span> already exists. Latest-OSD docs + "introduced in" labels; tracked under a meta task.</td></tr>
           <tr><td>Compatibility confusion at upgrade</td><td>Published tested matrix + manifest range + a migration path and notice for every breaking change.</td></tr>
@@ -288,10 +318,10 @@
 
   <!-- 7 Q&A -->
   <section class="slide">
-    <h2><span class="n">07</span>Q&amp;A</h2>
+    <h2><span class="n">08</span>Q&amp;A</h2>
     <p class="sub">The questions the room is most likely to ask.</p>
     <div class="body qa">
-      <p><span class="q">Do nothing, or just rev Core to 4.0 (8 vs 12 releases)?</span> A bigger coupled number does not help; the constraint is lockstep, not the count. OSD still could not ship a weekly security patch or bump for its own breaking change.</p>
+      <p><span class="q">Do nothing, or just rev Core to 4.0 (8 vs 12 releases)?</span> A bigger coupled number does not help; the constraint is lockstep, not the count. OSD still could not ship an out-of-cycle security patch or bump for its own breaking change.</p>
       <p><span class="q">Does every subcomponent cascade (Data Prepper, Migration Assistant)?</span> No mandate; a per-component decision. OSD is the clearest case because its reasons to bump are unrelated to the engine's. The "goes dark" failure mode is answered by a named owner + automated cadence + tenets.</p>
       <p><span class="q">How do users know what works with what?</span> A published, test-driven compatibility matrix (#723 §7/§4) plus manifest semver ranges (#13225). Clearer than inferring from a shared number.</p>
       <p><span class="q">What about marketing, release notes, and docs?</span> Each OSD release owns its notes and announcement; docs start with latest-OSD + "introduced in" labels, tracked as a separate docs workstream, not a blocker.</p>
@@ -302,7 +332,7 @@
 </div>
 
 <div class="pop" id="pop"></div>
-<div class="pagenum mono" id="pagenum">01 / 08</div>
+<div class="pagenum mono" id="pagenum">01 / 09</div>
 <div class="chrome"><div class="fill" id="fill"></div></div>
 <div class="dots" id="dots"></div>
 <div class="nav"><button id="prev">‹</button><button id="next">›</button></div>

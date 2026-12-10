@@ -16,31 +16,36 @@ OSD shares one version number with the engine, so it cannot bump for its own rea
 
 The timeline shows OSD majors landing on the engine's dates, and the red bars are how long EOL runtimes sat with nowhere to land the fix.
 
-## Slide 2. What needs to change: the release process (~3 min)
+## Slide 2. Why, in their words (~2 min)
+The same problem from two sides. Left is community, right is maintainers.
+- Community (external operators): stuck on 2.7 carrying critical CVEs (#6043); OSD 2.18 not compatible with OS 2.15 (#9025); a High libxml2 CVE in the shipped 2.19.0 image (#9453). The point: users cannot get a fix without a full-stack bump, and sometimes cannot bump at all.
+- Maintainers: about a two-month minor cadence with no patch release for maintained minors (ananzh #3493); plugins tightly couple versions, hard to maintain independently (Tao Liu #5877); "[RFC] Decoupling the rigid dependency" (AMoo-Miki #3095). First proposed in 2022 (#1099). Lockstep is a recurring maintainability tax.
+
+## Slide 3. What needs to change: the release process (~3 min)
 OSD versions and ships on its own cadence. Two relationships get redefined, and neither side blocks the other.
 - **With OpenSearch (engine):** OSD declares the engine versions each release supports (manifest semver range, #13225). Independent cadence: OSD can ship a minor or patch with no engine release, and the engine can release without OSD. Dependency inversion, already true, made explicit. Example: OSD 4.x supports the OpenSearch 3.x range, not a 1:1 number match.
 - **With plugins:** each plugin declares its supported OSD range. A plugin never blocks an OSD release, and an OSD release never force-rebumps every plugin. First-party bundled plugins ship with OSD; community and use-case bundles own their own line. Breaking runtime or build-tooling bumps are called out in release notes so authors rebuild.
 
-## Slide 3. Compatibility and migration (~3 min)
+## Slide 4. Compatibility and migration (~3 min)
 - **Compatibility matrix (example on slide):** generated from the compatibility test, published to docs and the download page. Numbers on the slide are illustrative; use the real committed range.
 - **Work required:** a compatibility test suite across every supported engine version; the matrix generated from those results in the release pipeline as a gate (#723 §7/§4); the manifest semver range enforced at load (#13225).
 - **Migration options for customers, framed as tenets:** a script where config or saved-object state must change; an operator SOP (upgrade order, verification, rollback); config-compatible defaults with no silent breakage. Guiding tenet: every breaking change ships with a migration path and a clear notice, so a customer never discovers it at upgrade time.
 
-## Slide 4. What changes vs what does not (~2 min)
+## Slide 5. What changes vs what does not (~2 min)
 Changes: the shared version number goes away; an OSD major is declared for OSD's own reasons; each release publishes a tested matrix; OSD owns a compatibility test it did not before; security patches ship on OSD's cadence.
 Does not change: same project, same TSC governance, same docs site (not a fork); the plugin API contract stays stable unless intentionally and announced; customers still get tested, compatible combinations; OSD still never blocks the engine and vice versa; OpenSearch stays the primary, first-class data source.
 
-## Slide 5. How (~1 to 2 min, RFC-scoped)
+## Slide 6. How (~1 to 2 min, RFC-scoped)
 Mechanics only; implementation is the RFC's job. Branching: main plus per-release branches, so a breaking change lands on the next OSD major instead of a minor (#723 Appendix A). Versioning: manifest semver range (#13225). Compatibility: test automated in the pipeline, matrix published (#723 §7/§4). Patch cadence: automated and gated so a security fix ships without the heavy major process. Distributions: one lean standard download plus community-owned use-case bundles.
 
-## Slide 6. Risks and mitigations (~3 min, the part the TSC should weigh)
+## Slide 7. Risks and mitigations (~3 min, the part the TSC should weigh)
 - Seen as drifting into a separate project: less a risk than a product direction; OSD is already a general analytics UI across many data sources. Shared governance, docs site, and community meeting remain; the matrix keeps the engine link explicit; a future rebrand is an open question, not a loss.
 - "Separate cycle goes dark / uncelebrated" (the MA and clients fear): named release owner plus automated cadence plus release tenets, committed up front, so cadence does not depend on heroics.
 - Release-process churn: automated patch cadence with gates; routine fixes leave the heavy major process.
 - Docs: one `latest` no longer spans both; a separate `_dashboards` collection and a distinct `opensearch_dashboards_version` already exist, so start with latest-OSD docs plus "introduced in" labels under a meta task.
 - Compatibility confusion at upgrade: published tested matrix plus manifest range plus a migration path and notice for every breaking change.
 
-## Slide 7. Q&A
+## Slide 8. Q&A
 - **Do nothing, or just rev Core to 4.0 (8 vs 12 releases)?** A bigger coupled number does not help; the constraint is lockstep, not count. OSD still could not ship a weekly security patch or bump for its own break.
 - **Does every subcomponent cascade (Data Prepper, Migration Assistant)?** No mandate; per-component decision. OSD is the clearest case. The "goes dark" fear is answered by a named owner, automated cadence, and tenets.
 - **How do users know what works with what?** Published, test-driven compatibility matrix (#723 §7/§4) plus manifest semver ranges (#13225).
